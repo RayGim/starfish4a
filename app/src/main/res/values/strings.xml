@@ -1,0 +1,195 @@
+<resources>
+    <string name="app_name">Starfish4a</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_server">Server</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_extensions">Extensions</string>
+    <string name="nav_about">About</string>
+
+    <!-- Landing & Installation -->
+    <string name="landing_install">Install OctoPrint</string>
+    <string name="landing_no_installation">No existing installation detected</string>
+    <string name="landing_description">This application will install OctoPrint server on your Android device. Please make sure that you have at least 800 MB of storage available. You will also need an OTG cable in order to connect your phone to your 3D printer.\n\nThis project is an unofficial product, not affiliated with the OctoPrint project.</string>
+    <string name="landing_bootstrap">Bootstrap</string>
+    <string name="bootstrap_version_recommended">%1$s • recommended</string>
+    <string name="bootstrap_version_prerelease">%1$s • prerelease</string>
+    <string name="installation_in_progress">Installation in progress</string>
+    <string name="installation_wait_description">This might take a while depending on your network connection (up to 10 minutes)</string>
+    <string name="installation_step_downloading">Unpacking Alpine rootfs (%1$s)…</string>
+    <string name="installation_step_extracting">Installing Python &amp; OctoPrint (%1$s)…</string>
+    <string name="installation_step_bootup">Booting OctoPrint for the first time…</string>
+    <string name="installation_step_done">Installation complete</string>
+    <string name="installation_fatal_error">FATAL ERROR</string>
+    <string name="action_continue">Continue</string>
+    <string name="status_unknown">Unknown status</string>
+
+    <!-- Server status -->
+    <string name="status_starting">OctoPrint is starting…</string>
+    <string name="status_stopped">OctoPrint is stopped</string>
+    <string name="status_running">OctoPrint is running</string>
+    <string name="status_stopped_start">Tap to start the server</string>
+    <string name="status_starting_subtitle">This could take a couple of minutes</string>
+    <string name="status_shutting_down">OctoPrint is shutting down…</string>
+    <string name="status_shutting_down_subtitle">This could take a couple of seconds</string>
+    <string name="octoprint_version_label">OctoPrint %1$s</string>
+    <string name="octoprint_version_detecting">Checking OctoPrint version…</string>
+
+    <!-- Notifications -->
+    <string name="server_notification_channel_name">Starfish4a Server</string>
+    <string name="notification_status_running">Server is running</string>
+    <string name="notification_status_starting">Server is starting up…</string>
+    <string name="notification_status_stopped">Server is stopped</string>
+    <string name="notification_status_installing">Server is being installed…</string>
+    <string name="camera_notification_channel_name">Starfish4a Camera Server</string>
+    <string name="camera_notification_title">OctoPrint Camera Server</string>
+    <string name="camera_notification_text">Streaming webcam on port 5001</string>
+
+    <!-- Camera & Connection -->
+    <string name="camera_preview">Camera preview</string>
+    <string name="action_ok">OK</string>
+    <string name="camserver_status_tap">Tap to show preview</string>
+    <string name="camserver_running">Camera server is running</string>
+    <string name="camserver_disabled">Camera server disabled</string>
+    <string name="camserver_enable">Enable in settings</string>
+    <string name="camera_preview_manual_af">Manual camera focus</string>
+    <string name="no_cameras_available">No cameras available</string>
+    <string name="camera_back_description">Back camera, %1$d MP</string>
+    <string name="camera_front_description">Front camera, %1$d MP</string>
+    <string name="connection_not_connected">Printer not connected</string>
+    <string name="connection_connected">Printer is connected</string>
+    <string name="connection_otg_cable">Connect your printer using OTG cable</string>
+
+    <!-- Battery & QR -->
+    <string name="battery_status_loading">Battery status</string>
+    <string name="battery_status_title">Battery %1$d%%</string>
+    <string name="battery_status_subtitle">%1$s • %2$s</string>
+    <string name="battery_state_charging">Charging</string>
+    <string name="battery_state_full">Full</string>
+    <string name="battery_state_discharging">On battery</string>
+    <string name="battery_overheat_title">Battery overheat warning (%1$s)</string>
+    <string name="battery_overheat_subtitle">%1$d%% • %2$s • Please cool down device</string>
+    <string name="qr_dialog_title">OctoPrint QR code</string>
+    <string name="qr_dialog_hint">Scan with another device to open OctoPrint</string>
+
+    <!-- Dialogs & Actions -->
+    <string name="turn_off_bat_optimization">Please turn off battery optimization</string>
+    <string name="update_available">New update available</string>
+    <string name="update_available_message">A new version %1$s of the app is available. Please update the app to access the newest features. Please download and install the asset ending with .apk.</string>
+    <string name="update_available_message_short">A new version %1$s of Starfish4a is available.</string>
+    <string name="update_release_notes_header">Release notes:</string>
+    <string name="update_up_to_date">You are using the latest version (%1$s).</string>
+    <string name="update_check_failed">Unable to check for updates. Please check your network connection or try again later.</string>
+    <string name="action_download">Download</string>
+    <string name="action_download_apk">Download APK</string>
+    <string name="action_release_page">Release page</string>
+    <string name="action_later">Later</string>
+    <string name="action_show_logs">Show logs</string>
+    <string name="action_never_ask_again">Never ask again</string>
+    <string name="action_open_settings">Open Settings</string>
+    <string name="disable_battery_optimization">Disable battery optimization</string>
+    <string name="disable_battery_optimization_msg">For stability reasons it is necessary to disable battery optimizations for this app in the system settings.</string>
+    <string name="legacy_bootstrap">Legacy installation detected</string>
+    <string name="pre1_legacy_bootstrap_msg">Upgrading from legacy releases is not supported. Proceeding with installation will delete all existing OctoPrint data.</string>
+    <string name="legacy_bootstrap_msg">Upgrading from a legacy release will require a reinstall of previously-installed plugins. All other data and configuration should be kept intact. Alternatively, you can downgrade to octo4a 1.2.6, and prepare a backup in OctoPrint\'s settings.</string>
+    <string name="clear_and_install">Clear data</string>
+    <string name="api_too_low">Not supported on older phones</string>
+    <string name="requesting_usb_permission">Requesting permission to device…</string>
+    <string name="no_driver_selected">No driver selected.</string>
+    <string name="optimization_settings_error">Failed to open battery optimization settings</string>
+    <string name="serial_driver">serial driver</string>
+    <string name="serial_driver_unknown">Unknown</string>
+    <string name="serial_driver_format">%1$s serial driver</string>
+    <string name="serial_driver_tap_to_select">%1$s (tap to select)</string>
+    <string name="tap_to_select"> (tap to select)</string>
+    <string name="select_serial_driver_title">Manually select serial driver</string>
+    <string name="installation_corrupt">Installation corrupted</string>
+    <string name="missing_write_permission">Missing storage permission…</string>
+    <string name="bootstrap_not_selected">No bootstrap version selected…</string>
+    <string name="missing_network">No network connection</string>
+    <string name="tap_to_reinstall">Tap to reinstall the app</string>
+    <string name="app_will_restart_to_clear">The app will stop to clear its data. Please start it again and reinstall.</string>
+    <string name="reinstall_dialog_title">Do you want to clear the app\'s data and restart?</string>
+    <string name="reinstall_dialog_continue">Continue</string>
+    <string name="reinstall_dialog_dismiss">Cancel</string>
+    <string name="installation_error">Installation error</string>
+    <string name="please_attach_log">Please attach the log when seeking support on GitHub. It is vital for troubleshooting.</string>
+    <string name="see_logs">See logs</string>
+    <string name="clear_data_and_restart">Clear data and restart</string>
+    <string name="no_local_network">It appears that your device has no connectivity to your local network. Please connect to Wi-Fi, Ethernet or a VPN to access your OctoPrint instance from other devices.</string>
+    <string name="ip_address_copied_to_clipboard">IP address copied to clipboard!</string>
+    <string name="unofficial_app_note">This is an unofficial app, not affiliated with the OctoPrint project. Use at your own risk.</string>
+    <string name="unofficial_app_thanks">Thanks for using this app.</string>
+    <string name="exit_dialog_title">Exit Starfish4a</string>
+    <string name="exit_dialog_message">Keep OctoPrint running in the background, or stop all services and exit completely?</string>
+    <string name="exit_action_background">Background</string>
+    <string name="exit_action_finish">Finish</string>
+    <string name="exit_action_cancel">Cancel</string>
+
+    <!-- Settings -->
+    <string name="pref_install_plugin_extras_title">Install plugin extras</string>
+    <string name="pref_install_plugin_extras_summary">Installs extra dependencies for plugins</string>
+    <string name="extras_installing">Installing…</string>
+    <string name="extras_not_installed">Not installed</string>
+    <string name="extras_installed">Installed</string>
+    <string name="pref_category_server">Server settings</string>
+    <string name="pref_enable_ssh_title">Enable Dropbear SSH Server</string>
+    <string name="pref_enable_ssh_summary">Enables SSH access from network</string>
+    <string name="pref_change_ssh_password_title">Change SSH password for the \'root\' user</string>
+    <string name="pref_ssh_port_title">SSH port</string>
+    <string name="pref_start_on_boot_title">Start on boot</string>
+    <string name="pref_start_on_boot_summary">Automatically starts Starfish4a on boot</string>
+    <string name="pref_category_camera">Camera settings</string>
+    <string name="pref_enable_camera_title">Enable camera server</string>
+    <string name="pref_enable_camera_summary">Enables camera server</string>
+    <string name="pref_camera_source_title">Camera source</string>
+    <string name="pref_camera_resolution_title">Camera resolution (timelapse/snapshot)</string>
+    <string name="pref_camera_video_resolution_title">Camera resolution (video)</string>
+    <string name="pref_image_rotation_title">Image rotation</string>
+    <string name="pref_fps_limit_title">Camera FPS limit</string>
+    <string name="pref_fps_limit_summary">%s (Lower FPS reduces CPU usage)</string>
+    <string name="pref_flash_title">Turn on flash</string>
+    <string name="pref_flash_summary">Turn on flash when camera is being observed</string>
+    <string name="pref_manual_af_summary">Adjust in the camera preview dialog.</string>
+    <string name="pref_export_timelapse_title">Save timelapses to Downloads</string>
+    <string name="pref_export_timelapse_summary">Automatically copy rendered timelapses to Download/Starfish4a</string>
+
+    <!-- Extensions -->
+    <string name="extensions_description">Extensions allow for customization of Starfish4a (octo4a). Tap here to learn more.</string>
+    <string name="extension_status_stopped">%1$s (stopped)</string>
+    <string name="extension_status_running">%1$s (running)</string>
+    <string name="extension_status_crashed">%1$s (crashed)</string>
+
+    <!-- Logs -->
+    <string name="log_browser_title">Log browser</string>
+    <string name="log_browser_auto_scroll">Enable auto scroll</string>
+    <string name="share_logs">Share logs</string>
+    <string name="save_logs_to_downloads">Save to Download/Starfish4a</string>
+    <string name="logs_saved_to_downloads">Saved to Download/Starfish4a/%1$s</string>
+    <string name="logs_save_failed">Failed to save logs</string>
+
+    <!-- About -->
+    <string name="about_license_summary">Fork of octo4a • Licensed under AGPL-3.0</string>
+    <string name="about_check_update_title">Check for updates</string>
+    <string name="about_check_update_subtitle">Check GitHub Releases for a newer version</string>
+    <string name="about_checking_updates">Checking for updates…</string>
+    <string name="about_github_title">Starfish4a on GitHub</string>
+    <string name="about_github_subtitle">Source code, releases &amp; issue tracker</string>
+    <string name="about_pocketcad_title">PocketCAD Explorer</string>
+    <string name="about_pocketcad_subtitle">Companion Android app by RayGim</string>
+    <string name="about_donate_title">Donate to Starfish4a</string>
+    <string name="about_donate_subtitle">Support the maintainer of this fork (RayGim)</string>
+    <string name="about_original_title">Original project: octo4a</string>
+    <string name="about_original_subtitle">Created by feelfreelinux • AGPL-3.0</string>
+
+    <!-- Printer Alerts -->
+    <string name="printer_alert_channel_name">Printer Status Alerts</string>
+    <string name="printer_alert_print_finished_title">Print Finished</string>
+    <string name="printer_alert_print_finished_message">Your 3D print job has finished. Please check your print and bed temperature.</string>
+    <string name="printer_alert_disconnected_title">Printer Disconnected</string>
+    <string name="printer_alert_disconnected_usb_message">The USB connection between the server and the printer was lost. Please check the USB cable and printer power.</string>
+    <string name="printer_alert_disconnected_error_message">The connection between the server and the printer was lost due to an error. Please check the printer status and logs.</string>
+    <string name="printer_alert_disconnected_serial_message">The connection between the server and the printer was lost. Please check the printer power and connection.</string>
+    <string name="printer_alert_action_ok">OK</string>
+    <string name="printer_alert_action_view_logs">View Logs</string>
+</resources>

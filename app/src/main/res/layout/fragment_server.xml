@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical">
+
+    <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="12dp"
+            app:contentPadding="12dp"
+            app:cardElevation="4dp"
+            app:cardCornerRadius="8dp"
+            app:cardBackgroundColor="@color/warningColor">
+        <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+            <TextView android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:textColor="@android:color/black"
+                      android:textStyle="bold"
+                      android:fontFamily="sans-serif"
+                      android:textSize="16sp"
+                      android:text="@string/unofficial_app_thanks"
+            />
+            <TextView android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:textColor="@android:color/black"
+                      android:textStyle="normal"
+                      android:fontFamily="sans-serif-light"
+                      android:textSize="16sp"
+                      android:text="@string/unofficial_app_note"
+            />
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+        <mobi.pocketcad.starfish4a.ui.views.StatusView
+            android:id="@+id/serverStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="8dp"
+            app:icon="@drawable/ic_print_24px"
+            app:iconColor="@color/iconGreen"
+            app:subtitle="http://192.168.254.103:5000"
+            app:title="OctoPrint is running" />
+    <View style="@style/Divider"
+          android:id="@id/dividerView"/>
+    <mobi.pocketcad.starfish4a.ui.views.StatusView
+            android:layout_width="match_parent"
+            android:layout_margin="8dp"
+            android:id="@+id/connectionStatus"
+            app:icon="@drawable/ic_usb_24px"
+            app:iconColor="@android:color/holo_blue_dark"
+            app:title="Printer connected"
+            app:subtitle="/dev/usb/tty/10/0"
+            android:layout_height="wrap_content"/>
+        <View style="@style/Divider"
+              android:id="@id/dividerView"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                      android:id="@+id/usbDevicesList" android:orientation="vertical"/>
+
+    <mobi.pocketcad.starfish4a.ui.views.StatusView
+            android:layout_width="match_parent"
+            android:layout_margin="8dp"
+            android:id="@+id/camServerStatus"
+            app:icon="@drawable/ic_videocam_24px"
+            app:iconColor="@android:color/holo_red_light"
+            app:title="Camera server running"
+            app:subtitle="Tap to preview"
+            android:layout_height="wrap_content"/>
+
+        <View style="@style/Divider"/>
+
+        <mobi.pocketcad.starfish4a.ui.views.StatusView
+                android:id="@+id/batteryStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="8dp"
+                app:icon="@drawable/ic_battery_24px"
+                app:iconColor="@color/iconGreen"
+                app:title="@string/battery_status_loading"
+                app:subtitle=""/>
+
+        <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"/>
+
+        <TextView
+                android:id="@+id/octoprintVersionText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="10dp"
+                android:textColor="#666666"
+                android:textSize="13sp"
+                android:fontFamily="sans-serif"
+                android:text="@string/octoprint_version_detecting"
+                tools:text="OctoPrint 2.0.3"/>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

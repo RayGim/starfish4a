@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical">
+        <TextView android:layout_width="wrap_content"
+                  android:id="@+id/appVersionText"
+                  android:layout_marginHorizontal="22dp"
+                  android:layout_marginTop="22dp"
+                  android:layout_height="wrap_content"
+                  android:textColor="@android:color/black"
+                  android:textStyle="normal"
+                  android:fontFamily="sans-serif"
+                  android:textSize="16sp"
+                  tools:text="Starfish4a 0.0.1 • alpine-3.21.10-proot"/>
+        <TextView android:layout_width="wrap_content"
+                  android:id="@+id/appLicenseText"
+                  android:layout_marginHorizontal="22dp"
+                  android:layout_marginTop="4dp"
+                  android:layout_marginBottom="16dp"
+                  android:layout_height="wrap_content"
+                  android:textColor="@android:color/darker_gray"
+                  android:fontFamily="sans-serif"
+                  android:textSize="13sp"
+                  android:text="@string/about_license_summary"/>
+
+        <mobi.pocketcad.starfish4a.ui.views.StatusView
+                android:layout_width="match_parent"
+                android:layout_margin="8dp"
+                android:id="@+id/checkUpdateButton"
+                app:icon="@drawable/ic_update_24px"
+                app:iconColor="@color/primaryColor"
+                app:title="@string/about_check_update_title"
+                app:subtitle="@string/about_check_update_subtitle"
+                android:layout_height="wrap_content"/>
+        <View style="@style/Divider"/>
+
+        <mobi.pocketcad.starfish4a.ui.views.StatusView
+                android:layout_width="match_parent"
+                android:layout_margin="8dp"
+                android:id="@+id/starfishProjectButton"
+                app:icon="@drawable/ic_code_24px"
+                app:iconColor="@color/iconGreen"
+                app:title="@string/about_github_title"
+                app:subtitle="@string/about_github_subtitle"
+                android:layout_height="wrap_content"/>
+        <View style="@style/Divider"/>
+
+        <mobi.pocketcad.starfish4a.ui.views.StatusView
+                android:layout_width="match_parent"
+                android:layout_margin="8dp"
+                android:id="@+id/pocketCadButton"
+                app:icon="@drawable/ic_baseline_extension_24"
+                app:iconColor="@color/secondaryColor"
+                app:title="@string/about_pocketcad_title"
+                app:subtitle="@string/about_pocketcad_subtitle"
+                android:layout_height="wrap_content"/>
+        <View style="@style/Divider"/>
+
+        <mobi.pocketcad.starfish4a.ui.views.StatusView
+                android:layout_width="match_parent"
+                android:layout_margin="8dp"
+                android:id="@+id/donateButton"
+                app:icon="@drawable/ic_favorite_24px"
+                app:iconColor="@android:color/holo_red_light"
+                app:title="@string/about_donate_title"
+                app:subtitle="@string/about_donate_subtitle"
+                android:visibility="gone"
+                android:layout_height="wrap_content"/>
+        <View style="@style/Divider"
+                android:id="@+id/donateDivider"
+                android:visibility="gone"/>
+
+        <mobi.pocketcad.starfish4a.ui.views.StatusView
+                android:layout_width="match_parent"
+                android:layout_margin="8dp"
+                android:id="@+id/originalProjectButton"
+                app:icon="@drawable/ic_info_24px"
+                app:iconColor="@android:color/darker_gray"
+                app:title="@string/about_original_title"
+                app:subtitle="@string/about_original_subtitle"
+                android:layout_height="wrap_content"/>
+    </LinearLayout>
+</ScrollView>

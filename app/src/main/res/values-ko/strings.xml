@@ -1,0 +1,195 @@
+<resources>
+    <string name="app_name">Starfish4a</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_server">서버</string>
+    <string name="nav_settings">설정</string>
+    <string name="nav_extensions">확장 기능</string>
+    <string name="nav_about">정보</string>
+
+    <!-- Landing & Installation -->
+    <string name="landing_install">OctoPrint 설치</string>
+    <string name="landing_no_installation">기존 설치가 감지되지 않았습니다</string>
+    <string name="landing_description">이 앱은 안드로이드 기기에 OctoPrint 서버를 설치합니다. 최소 800MB 이상의 여유 저장 공간이 필요하며, 3D 프린터와 휴대폰을 연결하기 위해 OTG 케이블이 필요합니다.\n\n이 프로젝트는 비공식 앱이며 OctoPrint 공식 프로젝트와 관련이 없습니다.</string>
+    <string name="landing_bootstrap">부트스트랩</string>
+    <string name="bootstrap_version_recommended">%1$s • 권장</string>
+    <string name="bootstrap_version_prerelease">%1$s • 프리릴리스</string>
+    <string name="installation_in_progress">설치 진행 중</string>
+    <string name="installation_wait_description">네트워크 환경에 따라 시간이 걸릴 수 있습니다 (최대 10분)</string>
+    <string name="installation_step_downloading">Alpine rootfs 압축 해제 중 (%1$s)…</string>
+    <string name="installation_step_extracting">Python 및 OctoPrint 설치 중 (%1$s)…</string>
+    <string name="installation_step_bootup">OctoPrint 최초 실행 중…</string>
+    <string name="installation_step_done">설치 완료</string>
+    <string name="installation_fatal_error">치명적 오류</string>
+    <string name="action_continue">계속</string>
+    <string name="status_unknown">알 수 없는 상태</string>
+
+    <!-- Server status -->
+    <string name="status_starting">OctoPrint 시작 중…</string>
+    <string name="status_stopped">OctoPrint 중지됨</string>
+    <string name="status_running">OctoPrint 실행 중</string>
+    <string name="status_stopped_start">탭하여 서버 시작</string>
+    <string name="status_starting_subtitle">몇 분 정도 걸릴 수 있습니다</string>
+    <string name="status_shutting_down">OctoPrint 종료 중…</string>
+    <string name="status_shutting_down_subtitle">몇 초 정도 걸릴 수 있습니다</string>
+    <string name="octoprint_version_label">OctoPrint %1$s</string>
+    <string name="octoprint_version_detecting">OctoPrint 버전 확인 중…</string>
+
+    <!-- Notifications -->
+    <string name="server_notification_channel_name">Starfish4a 서버</string>
+    <string name="notification_status_running">서버 실행 중</string>
+    <string name="notification_status_starting">서버 시작 중…</string>
+    <string name="notification_status_stopped">서버 중지됨</string>
+    <string name="notification_status_installing">서버 설치 중…</string>
+    <string name="camera_notification_channel_name">Starfish4a 카메라 서버</string>
+    <string name="camera_notification_title">OctoPrint 카메라 서버</string>
+    <string name="camera_notification_text">포트 5001에서 웹캠 스트리밍 중</string>
+
+    <!-- Camera & Connection -->
+    <string name="camera_preview">카메라 미리보기</string>
+    <string name="action_ok">확인</string>
+    <string name="camserver_status_tap">탭하여 미리보기 열기</string>
+    <string name="camserver_running">카메라 서버 실행 중</string>
+    <string name="camserver_disabled">카메라 서버 비활성화됨</string>
+    <string name="camserver_enable">설정에서 활성화하세요</string>
+    <string name="camera_preview_manual_af">수동 카메라 초점</string>
+    <string name="no_cameras_available">사용 가능한 카메라가 없습니다</string>
+    <string name="camera_back_description">후면 카메라, %1$d MP</string>
+    <string name="camera_front_description">전면 카메라, %1$d MP</string>
+    <string name="connection_not_connected">프린터가 연결되지 않았습니다</string>
+    <string name="connection_connected">프린터가 연결되었습니다</string>
+    <string name="connection_otg_cable">OTG 케이블로 프린터를 연결하세요</string>
+
+    <!-- Battery & QR -->
+    <string name="battery_status_loading">배터리 상태</string>
+    <string name="battery_status_title">배터리 %1$d%%</string>
+    <string name="battery_status_subtitle">%1$s • %2$s</string>
+    <string name="battery_state_charging">충전 중</string>
+    <string name="battery_state_full">충전 완료</string>
+    <string name="battery_state_discharging">배터리 사용 중</string>
+    <string name="battery_overheat_title">배터리 과열 경고 (%1$s)</string>
+    <string name="battery_overheat_subtitle">%1$d%% • %2$s • 기기를 식혀 주세요</string>
+    <string name="qr_dialog_title">OctoPrint QR 코드</string>
+    <string name="qr_dialog_hint">다른 기기의 카메라로 스캔하여 OctoPrint에 접속하세요</string>
+
+    <!-- Dialogs & Actions -->
+    <string name="turn_off_bat_optimization">배터리 최적화를 꺼주세요</string>
+    <string name="update_available">새 업데이트가 있습니다</string>
+    <string name="update_available_message">앱의 새 버전 %1$s이(가) 출시되었습니다. 최신 기능을 사용하려면 .apk 파일을 다운로드하여 업데이트하세요.</string>
+    <string name="update_available_message_short">Starfish4a 새 버전 %1$s이(가) 출시되었습니다.</string>
+    <string name="update_release_notes_header">변경 사항:</string>
+    <string name="update_up_to_date">이미 최신 버전(%1$s)을 사용 중입니다.</string>
+    <string name="update_check_failed">업데이트를 확인할 수 없습니다. 네트워크 연결을 확인하거나 잠시 후 다시 시도해 주세요.</string>
+    <string name="action_download">다운로드</string>
+    <string name="action_download_apk">APK 다운로드</string>
+    <string name="action_release_page">릴리스 페이지</string>
+    <string name="action_later">나중에</string>
+    <string name="action_show_logs">로그 보기</string>
+    <string name="action_never_ask_again">다시 묻지 않음</string>
+    <string name="action_open_settings">설정 열기</string>
+    <string name="disable_battery_optimization">배터리 최적화 해제</string>
+    <string name="disable_battery_optimization_msg">안정적인 동작을 위해 시스템 설정에서 이 앱의 배터리 최적화를 해제해야 합니다.</string>
+    <string name="legacy_bootstrap">이전 버전 설치가 감지되었습니다</string>
+    <string name="pre1_legacy_bootstrap_msg">이전 릴리스에서의 업그레이드는 지원되지 않습니다. 설치를 진행하면 기존 OctoPrint 데이터가 모두 삭제됩니다.</string>
+    <string name="legacy_bootstrap_msg">이전 릴리스에서 업그레이드하면 기존에 설치된 플러그인을 다시 설치해야 합니다. 나머지 데이터와 설정은 유지됩니다. 또는 octo4a 1.2.6으로 다운그레이드하여 OctoPrint 설정에서 백업을 생성할 수 있습니다.</string>
+    <string name="clear_and_install">데이터 초기화</string>
+    <string name="api_too_low">구형 기기에서는 지원되지 않습니다</string>
+    <string name="requesting_usb_permission">USB 장치 권한 요청 중…</string>
+    <string name="no_driver_selected">선택된 드라이버가 없습니다.</string>
+    <string name="optimization_settings_error">배터리 최적화 설정을 열 수 없습니다</string>
+    <string name="serial_driver">시리얼 드라이버</string>
+    <string name="serial_driver_unknown">알 수 없음</string>
+    <string name="serial_driver_format">%1$s 시리얼 드라이버</string>
+    <string name="serial_driver_tap_to_select">%1$s (탭하여 선택)</string>
+    <string name="tap_to_select"> (탭하여 선택)</string>
+    <string name="select_serial_driver_title">시리얼 드라이버 수동 선택</string>
+    <string name="installation_corrupt">설치가 손상되었습니다</string>
+    <string name="missing_write_permission">저장소 권한이 필요합니다…</string>
+    <string name="bootstrap_not_selected">부트스트랩 버전이 선택되지 않았습니다…</string>
+    <string name="missing_network">네트워크에 연결되어 있지 않습니다</string>
+    <string name="tap_to_reinstall">탭하여 앱 재설치</string>
+    <string name="app_will_restart_to_clear">데이터를 초기화하기 위해 앱이 종료됩니다. 앱을 다시 실행하여 재설치해 주세요.</string>
+    <string name="reinstall_dialog_title">앱 데이터를 초기화하고 다시 시작할까요?</string>
+    <string name="reinstall_dialog_continue">계속</string>
+    <string name="reinstall_dialog_dismiss">취소</string>
+    <string name="installation_error">설치 오류</string>
+    <string name="please_attach_log">GitHub에서 지원을 요청할 때 문제 해결에 필수적이므로 로그를 첨부해 주세요.</string>
+    <string name="see_logs">로그 보기</string>
+    <string name="clear_data_and_restart">데이터 초기화 후 재시작</string>
+    <string name="no_local_network">기기가 로컬 네트워크에 연결되어 있지 않은 것 같습니다. 다른 기기에서 OctoPrint에 접속하려면 Wi-Fi, 이더넷 또는 VPN에 연결해 주세요.</string>
+    <string name="ip_address_copied_to_clipboard">IP 주소가 클립보드에 복사되었습니다!</string>
+    <string name="unofficial_app_note">이 앱은 OctoPrint 프로젝트와 관련이 없는 비공식 앱입니다. 사용에 따른 책임은 사용자에게 있습니다.</string>
+    <string name="unofficial_app_thanks">이 앱을 사용해 주셔서 감사합니다.</string>
+    <string name="exit_dialog_title">Starfish4a 종료</string>
+    <string name="exit_dialog_message">OctoPrint를 백그라운드에서 계속 실행할까요, 아니면 모든 서비스를 중지하고 완전히 종료할까요?</string>
+    <string name="exit_action_background">백그라운드</string>
+    <string name="exit_action_finish">완전히 종료</string>
+    <string name="exit_action_cancel">취소</string>
+
+    <!-- Settings -->
+    <string name="pref_install_plugin_extras_title">플러그인 추가 패키지 설치</string>
+    <string name="pref_install_plugin_extras_summary">플러그인에 필요한 추가 의존성 설치</string>
+    <string name="extras_installing">설치 중…</string>
+    <string name="extras_not_installed">설치되지 않음</string>
+    <string name="extras_installed">설치됨</string>
+    <string name="pref_category_server">서버 설정</string>
+    <string name="pref_enable_ssh_title">Dropbear SSH 서버 활성화</string>
+    <string name="pref_enable_ssh_summary">네트워크에서 SSH 접속 허용</string>
+    <string name="pref_change_ssh_password_title">\'root\' 사용자 SSH 비밀번호 변경</string>
+    <string name="pref_ssh_port_title">SSH 포트</string>
+    <string name="pref_start_on_boot_title">부팅 시 자동 시작</string>
+    <string name="pref_start_on_boot_summary">기기 부팅 시 Starfish4a 자동 실행</string>
+    <string name="pref_category_camera">카메라 설정</string>
+    <string name="pref_enable_camera_title">카메라 서버 활성화</string>
+    <string name="pref_enable_camera_summary">웹캠 스트리밍 서버 활성화</string>
+    <string name="pref_camera_source_title">카메라 선택</string>
+    <string name="pref_camera_resolution_title">카메라 해상도 (타임랩스/스냅샷)</string>
+    <string name="pref_camera_video_resolution_title">카메라 해상도 (비디오)</string>
+    <string name="pref_image_rotation_title">화면 회전</string>
+    <string name="pref_fps_limit_title">카메라 FPS 제한</string>
+    <string name="pref_fps_limit_summary">%s (낮은 FPS는 CPU 사용량을 줄입니다)</string>
+    <string name="pref_flash_title">플래시 켜기</string>
+    <string name="pref_flash_summary">카메라 스트림을 볼 때 플래시 켜기</string>
+    <string name="pref_manual_af_summary">카메라 미리보기 창에서 초점을 조절합니다.</string>
+    <string name="pref_export_timelapse_title">타임랩스 자동 내보내기</string>
+    <string name="pref_export_timelapse_summary">완성된 타임랩스 영상을 Download/Starfish4a 폴더에 자동 저장</string>
+
+    <!-- Extensions -->
+    <string name="extensions_description">확장 기능을 통해 Starfish4a(octo4a)를 커스터마이즈할 수 있습니다. 자세히 보려면 여기를 탭하세요.</string>
+    <string name="extension_status_stopped">%1$s (중지됨)</string>
+    <string name="extension_status_running">%1$s (실행 중)</string>
+    <string name="extension_status_crashed">%1$s (오류로 중단됨)</string>
+
+    <!-- Logs -->
+    <string name="log_browser_title">로그 보기</string>
+    <string name="log_browser_auto_scroll">자동 스크롤 활성화</string>
+    <string name="share_logs">로그 공유</string>
+    <string name="save_logs_to_downloads">Download/Starfish4a에 저장</string>
+    <string name="logs_saved_to_downloads">Download/Starfish4a/%1$s에 저장되었습니다</string>
+    <string name="logs_save_failed">로그 저장에 실패했습니다</string>
+
+    <!-- About -->
+    <string name="about_license_summary">octo4a 포크 • AGPL-3.0 라이선스</string>
+    <string name="about_check_update_title">업데이트 확인</string>
+    <string name="about_check_update_subtitle">GitHub Releases에서 새 버전 확인</string>
+    <string name="about_checking_updates">업데이트 확인 중…</string>
+    <string name="about_github_title">Starfish4a GitHub</string>
+    <string name="about_github_subtitle">소스 코드, 릴리스 및 이슈 트래커</string>
+    <string name="about_pocketcad_title">PocketCAD Explorer</string>
+    <string name="about_pocketcad_subtitle">RayGim이 개발한 연동 안드로이드 앱</string>
+    <string name="about_donate_title">Starfish4a 후원하기</string>
+    <string name="about_donate_subtitle">이 포크의 개발자(RayGim) 후원하기</string>
+    <string name="about_original_title">원조 프로젝트: octo4a</string>
+    <string name="about_original_subtitle">원작자 feelfreelinux • AGPL-3.0</string>
+
+    <!-- Printer Alerts -->
+    <string name="printer_alert_channel_name">프린터 상태 알림</string>
+    <string name="printer_alert_print_finished_title">출력이 완료되었습니다</string>
+    <string name="printer_alert_print_finished_message">3D 프린터 출력 작업이 완료되었습니다. 출력물과 베드 온도를 확인해 주세요.</string>
+    <string name="printer_alert_disconnected_title">프린터 연결이 끊어졌습니다</string>
+    <string name="printer_alert_disconnected_usb_message">서버와 프린터의 USB 연결이 끊어졌습니다. USB 케이블과 프린터 전원을 확인해 주세요.</string>
+    <string name="printer_alert_disconnected_error_message">오류로 인해 서버와 프린터의 연결이 끊어졌습니다. 프린터 상태와 로그를 확인해 주세요.</string>
+    <string name="printer_alert_disconnected_serial_message">서버와 프린터의 연결이 끊어졌습니다. 프린터 전원과 연결 상태를 확인해 주세요.</string>
+    <string name="printer_alert_action_ok">확인</string>
+    <string name="printer_alert_action_view_logs">로그 보기</string>
+</resources>

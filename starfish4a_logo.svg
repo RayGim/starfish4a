@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <!-- Body main mint-to-teal gradient -->
+    <linearGradient id="bodyGrad" x1="20%" y1="14%" x2="82%" y2="88%">
+      <stop offset="0%" stop-color="#6BF7A8"/>
+      <stop offset="44%" stop-color="#40E49B"/>
+      <stop offset="78%" stop-color="#27B8B8"/>
+      <stop offset="100%" stop-color="#1E94B3"/>
+    </linearGradient>
+
+    <!-- Slightly brighter top cone gradient -->
+    <linearGradient id="topConeGrad" x1="18%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#7DFBB3"/>
+      <stop offset="55%" stop-color="#45E29B"/>
+      <stop offset="100%" stop-color="#28B7B4"/>
+    </linearGradient>
+
+    <!-- Lower leg teal shading -->
+    <linearGradient id="legShadeGrad" x1="25%" y1="0%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#34CC9C"/>
+      <stop offset="60%" stop-color="#23A4B4"/>
+      <stop offset="100%" stop-color="#1B86A6"/>
+    </linearGradient>
+
+    <!-- Arm / hand gradient -->
+    <linearGradient id="armGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#7AFBB3"/>
+      <stop offset="52%" stop-color="#3BD99A"/>
+      <stop offset="100%" stop-color="#2098AE"/>
+    </linearGradient>
+
+    <!-- Antenna ball gradient -->
+    <radialGradient id="antennaGrad" cx="34%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#AEFFD4"/>
+      <stop offset="50%" stop-color="#45DF9A"/>
+      <stop offset="100%" stop-color="#1C9394"/>
+    </radialGradient>
+
+    <!-- Visor dark screen gradient -->
+    <radialGradient id="visorGrad" cx="50%" cy="36%" r="64%">
+      <stop offset="0%" stop-color="#273D4A"/>
+      <stop offset="65%" stop-color="#13232D"/>
+      <stop offset="100%" stop-color="#0B161C"/>
+    </radialGradient>
+
+    <!-- Glowing eyes & smile -->
+    <radialGradient id="eyeGrad" cx="42%" cy="34%" r="66%">
+      <stop offset="0%" stop-color="#E8FFF9"/>
+      <stop offset="50%" stop-color="#87FFE1"/>
+      <stop offset="100%" stop-color="#4AF4C9"/>
+    </radialGradient>
+
+    <!-- Hotend metallic barrel gradient -->
+    <linearGradient id="metalCylGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B8C3CC"/>
+      <stop offset="28%" stop-color="#F0F5F9"/>
+      <stop offset="56%" stop-color="#C6D1DA"/>
+      <stop offset="86%" stop-color="#8896A3"/>
+      <stop offset="100%" stop-color="#687581"/>
+    </linearGradient>
+
+    <!-- Hotend top cap gradient -->
+    <linearGradient id="metalTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F4F8FB"/>
+      <stop offset="60%" stop-color="#C4CED7"/>
+      <stop offset="100%" stop-color="#8B98A5"/>
+    </linearGradient>
+
+    <!-- Brass nozzle gradient -->
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E7C06C"/>
+      <stop offset="30%" stop-color="#FCE195"/>
+      <stop offset="62%" stop-color="#C89640"/>
+      <stop offset="100%" stop-color="#8A6021"/>
+    </linearGradient>
+
+    <!-- Gear silver-mint gradient -->
+    <linearGradient id="gearGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#CFE6E9"/>
+      <stop offset="55%" stop-color="#98BFC6"/>
+      <stop offset="100%" stop-color="#6E99A2"/>
+    </linearGradient>
+
+    <!-- Spool flange gradient -->
+    <linearGradient id="spoolFlangeGrad" x1="12%" y1="10%" x2="88%" y2="90%">
+      <stop offset="0%" stop-color="#6E808E"/>
+      <stop offset="48%" stop-color="#4D5C68"/>
+      <stop offset="100%" stop-color="#2D3841"/>
+    </linearGradient>
+
+    <!-- Spool back flange gradient -->
+    <linearGradient id="spoolBackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4B5B66"/>
+      <stop offset="100%" stop-color="#222C34"/>
+    </linearGradient>
+
+    <!-- Soft glow filter for face -->
+    <filter id="mintGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Soft mint ambient glow around extruded coil -->
+    <filter id="coilGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feColorMatrix in="blur" type="matrix"
+        values="0 0 0 0 0.25
+                0 0 0 0 0.94
+                0 0 0 0 0.74
+                0 0 0 0.42 0" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Clip path for starfish body interior details -->
+    <clipPath id="bodyClip">
+      <path d="M 500 223
+               C 526 223 546 266 575 336
+               C 593 378 614 391 666 394
+               C 732 398 782 404 782 430
+               C 782 456 742 487 694 520
+               C 655 547 646 567 654 612
+               C 662 658 676 704 670 732
+               C 665 754 646 762 624 755
+               C 592 745 544 686 520 674
+               C 508 668 492 668 480 674
+               C 456 686 408 745 376 755
+               C 354 762 335 754 330 732
+               C 324 704 338 658 346 612
+               C 354 567 345 547 306 520
+               C 258 487 218 456 218 430
+               C 218 404 268 398 334 394
+               C 386 391 407 378 425 336
+               C 454 266 474 223 500 223 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. GROUND SHADOWS -->
+  <g id="shadows">
+    <ellipse cx="500" cy="757" rx="184" ry="24" fill="#CBD5DE" opacity="0.82"/>
+    <ellipse cx="250" cy="757" rx="68" ry="15" fill="#CBD5DE" opacity="0.82"/>
+  </g>
+
+  <!-- 2. ANTENNAE (behind top cone) -->
+  <g id="antennae" stroke="#145858" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left antenna -->
+    <path d="M 432 334 L 403 288" stroke="#145858" stroke-width="18"/>
+    <path d="M 432 334 L 403 288" stroke="#3AD89B" stroke-width="8"/>
+    <circle cx="399" cy="280" r="18" fill="url(#antennaGrad)"/>
+    <circle cx="393" cy="274" r="5" fill="#D9FFEC" stroke="none" opacity="0.88"/>
+
+    <!-- Right antenna -->
+    <path d="M 568 334 L 597 288" stroke="#145858" stroke-width="18"/>
+    <path d="M 568 334 L 597 288" stroke="#3AD89B" stroke-width="8"/>
+    <circle cx="601" cy="280" r="18" fill="url(#antennaGrad)"/>
+    <circle cx="596" cy="274" r="5" fill="#D9FFEC" stroke="none" opacity="0.88"/>
+  </g>
+
+  <!-- 3. STARFISH MAIN BODY -->
+  <g id="starfish-body">
+    <!-- Base body shape -->
+    <path id="bodyPath"
+          d="M 500 223
+             C 526 223 546 266 575 336
+             C 593 378 614 391 666 394
+             C 732 398 782 404 782 430
+             C 782 456 742 487 694 520
+             C 655 547 646 567 654 612
+             C 662 658 676 704 670 732
+             C 665 754 646 762 624 755
+             C 592 745 544 686 520 674
+             C 508 668 492 668 480 674
+             C 456 686 408 745 376 755
+             C 354 762 335 754 330 732
+             C 324 704 338 658 346 612
+             C 354 567 345 547 306 520
+             C 258 487 218 456 218 430
+             C 218 404 268 398 334 394
+             C 386 391 407 378 425 336
+             C 454 266 474 223 500 223 Z"
+          fill="url(#bodyGrad)"/>
+
+    <!-- Clipped interior shading, highlights, panels, rivets & circuits -->
+    <g clip-path="url(#bodyClip)">
+      <!-- Top cone lighter tint -->
+      <path d="M 412 355 Q 500 392 588 355 L 570 210 L 430 210 Z" fill="url(#topConeGrad)" opacity="0.55"/>
+
+      <!-- Lower torso & legs cool teal depth -->
+      <path d="M 300 570 Q 500 550 700 570 L 700 780 L 300 780 Z" fill="url(#legShadeGrad)" opacity="0.5"/>
+
+      <!-- Inner bevel shadow along right/bottom edges -->
+      <path d="M 500 223 C 526 223 546 266 575 336 C 593 378 614 391 666 394 C 732 398 782 404 782 430 C 782 456 742 487 694 520 C 655 547 646 567 654 612 C 662 658 676 704 670 732 C 665 754 646 762 624 755 C 592 745 544 686 520 674 C 508 668 492 668 480 674 C 456 686 408 745 376 755 C 354 762 335 754 330 732"
+            fill="none" stroke="#16748B" stroke-width="20" opacity="0.32"/>
+
+      <!-- Glossy highlights on top peak -->
+      <path d="M 483 252 C 474 268 464 292 459 312 C 457 318 465 320 469 314 C 476 294 484 273 490 256 C 492 250 486 247 483 252 Z"
+            fill="#C9FFE2" opacity="0.74"/>
+      <circle cx="454" cy="332" r="5.5" fill="#C9FFE2" opacity="0.74"/>
+
+      <!-- Upper-left star arm highlight -->
+      <path d="M 235 415 C 275 408 320 406 360 404"
+            fill="none" stroke="#B6FFD8" stroke-width="6" stroke-linecap="round" opacity="0.62"/>
+      <!-- Upper-right star arm highlight -->
+      <path d="M 648 405 C 690 407 732 410 762 418"
+            fill="none" stroke="#9BFFE1" stroke-width="5" stroke-linecap="round" opacity="0.48"/>
+      <!-- Crotch & inner leg rim reflection -->
+      <path d="M 358 740 C 386 732 428 688 470 662 C 490 650 510 650 530 662 C 572 688 614 732 642 740"
+            fill="none" stroke="#68ECE3" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+
+      <!-- PANEL SEAM LINES -->
+      <g fill="none" stroke="#145858" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Top cone seam -->
+        <path d="M 412 354 Q 500 390 588 354"/>
+        <path d="M 500 223 L 500 372"/>
+
+        <!-- Left star arm seams -->
+        <path d="M 366 393 Q 380 466 322 534"/>
+        <path d="M 220 426 L 364 468"/>
+
+        <!-- Right star arm seams -->
+        <path d="M 634 393 Q 620 466 678 534"/>
+        <path d="M 780 426 L 636 468"/>
+
+        <!-- Lower torso & leg panel seams -->
+        <path d="M 348 750 L 434 592 Q 445 574 466 574 L 534 574 Q 555 574 566 592 L 652 750"/>
+        <path d="M 347 588 Q 396 594 422 616"/>
+        <path d="M 653 588 Q 604 594 578 616"/>
+      </g>
+
+      <!-- Subtle highlight lines next to seams for 3D bevel -->
+      <g fill="none" stroke="#9DFFE0" stroke-width="1.6" opacity="0.45">
+        <path d="M 415 358 Q 500 394 585 358"/>
+        <path d="M 503 230 L 503 370"/>
+        <path d="M 226 430 L 362 471"/>
+        <path d="M 774 430 L 638 471"/>
+        <path d="M 442 579 L 558 579"/>
+      </g>
+
+      <!-- RIVETS -->
+      <g fill="#2FB9A8" stroke="#145858" stroke-width="2.4">
+        <circle cx="514" cy="359" r="4.2"/>
+        <circle cx="352" cy="450" r="4.2"/>
+        <circle cx="344" cy="479" r="4.2"/>
+        <circle cx="648" cy="450" r="4.2"/>
+        <circle cx="656" cy="479" r="4.2"/>
+        <circle cx="458" cy="586" r="4.2"/>
+        <circle cx="542" cy="586" r="4.2"/>
+        <circle cx="402" cy="622" r="4.2"/>
+        <circle cx="598" cy="622" r="4.2"/>
+      </g>
+
+      <!-- CIRCUIT TRACES -->
+      <!-- Upper-right arm glowing circuit -->
+      <g fill="none" stroke="#85FFDA" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.88">
+        <path d="M 684 397 L 695 433 L 716 424"/>
+        <path d="M 705 397 L 713 420"/>
+        <circle cx="718" cy="423" r="4.5" fill="#2DC5AC"/>
+      </g>
+
+      <!-- Left leg etched dark-teal circuit -->
+      <g fill="none" stroke="#145858" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 353 620 L 374 628 L 363 667"/>
+        <path d="M 355 628 L 341 678 L 354 687"/>
+        <circle cx="362" cy="670" r="4.5" fill="#3EE2A4"/>
+        <circle cx="357" cy="689" r="4.5" fill="#3EE2A4"/>
+      </g>
+
+      <!-- Right leg glowing mint circuit -->
+      <g fill="none" stroke="#88FFE0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+        <path d="M 622 652 L 638 674 L 656 664"/>
+        <path d="M 638 674 L 642 688"/>
+        <path d="M 656 664 L 664 684"/>
+        <circle cx="620" cy="650" r="4.8" fill="#46EDB5"/>
+        <circle cx="642" cy="691" r="4.2" fill="#46EDB5"/>
+        <circle cx="665" cy="686" r="4.2" fill="#46EDB5"/>
+      </g>
+    </g>
+
+    <!-- Crisp outer body stroke -->
+    <path d="M 500 223
+             C 526 223 546 266 575 336
+             C 593 378 614 391 666 394
+             C 732 398 782 404 782 430
+             C 782 456 742 487 694 520
+             C 655 547 646 567 654 612
+             C 662 658 676 704 670 732
+             C 665 754 646 762 624 755
+             C 592 745 544 686 520 674
+             C 508 668 492 668 480 674
+             C 456 686 408 745 376 755
+             C 354 762 335 754 330 732
+             C 324 704 338 658 346 612
+             C 354 567 345 547 306 520
+             C 258 487 218 456 218 430
+             C 218 404 268 398 334 394
+             C 386 391 407 378 425 336
+             C 454 266 474 223 500 223 Z"
+          fill="none" stroke="#145858" stroke-width="6.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 4. FACE VISOR SCREEN & GLOWING FACE -->
+  <g id="face-visor">
+    <!-- Outer visor recess rim -->
+    <rect x="394" y="405" width="212" height="112" rx="55" fill="#186868" opacity="0.44"/>
+    <!-- Dark screen -->
+    <rect x="399" y="409" width="202" height="104" rx="51" fill="url(#visorGrad)" stroke="#113F42" stroke-width="5.5"/>
+    <!-- Subtle top glass reflection -->
+    <path d="M 442 419 L 558 419" stroke="#75A6B8" stroke-width="3" stroke-linecap="round" opacity="0.22"/>
+
+    <!-- Glowing eyes and smile -->
+    <g filter="url(#mintGlow)">
+      <!-- Left eye -->
+      <ellipse cx="446" cy="455" rx="13.5" ry="17" fill="url(#eyeGrad)"/>
+      <circle cx="441" cy="447" r="4.2" fill="#FFFFFF" opacity="0.9"/>
+
+      <!-- Right eye -->
+      <ellipse cx="554" cy="455" rx="13.5" ry="17" fill="url(#eyeGrad)"/>
+      <circle cx="549" cy="447" r="4.2" fill="#FFFFFF" opacity="0.9"/>
+
+      <!-- Cute happy mouth -->
+      <path d="M 477 476 Q 500 482 523 476 C 522 500 478 500 477 476 Z" fill="url(#eyeGrad)"/>
+    </g>
+  </g>
+
+  <!-- 5. CHEST GEAR (perfectly symmetrical 8-tooth gear) -->
+  <g id="chest-gear" transform="translate(598, 558)">
+    <path d="M -5 -27 L 5 -27 L 6.5 -20 A 20.5 20.5 0 0 1 11.5 -18 L 16.5 -22.5 L 22.5 -16.5 L 18 -11.5 A 20.5 20.5 0 0 1 20 -6.5 L 27 -5 L 27 5 L 20 6.5 A 20.5 20.5 0 0 1 18 11.5 L 22.5 16.5 L 16.5 22.5 L 11.5 18 A 20.5 20.5 0 0 1 6.5 20 L 5 27 L -5 27 L -6.5 20 A 20.5 20.5 0 0 1 -11.5 18 L -16.5 22.5 L -22.5 16.5 L -18 11.5 A 20.5 20.5 0 0 1 -20 6.5 L -27 5 L -27 -5 L -20 -6.5 A 20.5 20.5 0 0 1 -18 -11.5 L -22.5 -16.5 L -16.5 -22.5 L -11.5 -18 A 20.5 20.5 0 0 1 -6.5 -20 Z"
+          fill="url(#gearGrad)" stroke="#145858" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="0" cy="0" r="10.5" fill="#2EB7A7" stroke="#145858" stroke-width="3"/>
+  </g>
+
+  <!-- 6. RIGHT SIDE (VIEWER'S RIGHT): ARM + FILAMENT SPOOL + FEED THREAD -->
+  <g id="spool-and-right-arm">
+    <!-- Starfish left arm reaching down to hold spool -->
+    <path d="M 696 516 C 736 532 766 560 767 586 C 768 604 745 604 718 595 C 694 587 670 581 650 575 C 652 552 666 533 696 516 Z"
+          fill="url(#armGrad)" stroke="#145858" stroke-width="6" stroke-linejoin="round"/>
+    <!-- Wrist seam & highlight on right arm -->
+    <path d="M 730 534 C 708 544 694 564 692 586" fill="none" stroke="#145858" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 716 544 C 736 556 750 568 755 581" fill="none" stroke="#B6FFE0" stroke-width="4.5" stroke-linecap="round" opacity="0.65"/>
+
+    <!-- Spool back flange -->
+    <ellipse cx="722" cy="660" rx="42" ry="82" fill="url(#spoolBackGrad)" stroke="#1B232B" stroke-width="5"/>
+    <ellipse cx="727" cy="660" rx="37" ry="74" fill="#2A353E"/>
+
+    <!-- Wound filament core between flanges -->
+    <g id="wound-filament">
+      <path d="M 725 592 L 774 592 A 35 68 0 0 1 774 728 L 725 728 A 35 68 0 0 1 725 592 Z"
+            fill="#27B28E" stroke="#164F4D" stroke-width="4"/>
+      <!-- Individual coiled filament lines -->
+      <g fill="none" stroke-width="3.2" stroke-linecap="round">
+        <path d="M 727 594 A 31 66 0 0 0 727 726" stroke="#1C7E69"/>
+        <path d="M 733 593 A 31 67 0 0 0 733 727" stroke="#53F0AC"/>
+        <path d="M 739 592 A 31 68 0 0 0 739 728" stroke="#22987C"/>
+        <path d="M 745 592 A 31 68 0 0 0 745 728" stroke="#66F8B7"/>
+        <path d="M 751 592 A 31 68 0 0 0 751 728" stroke="#26A586"/>
+        <path d="M 757 592 A 31 68 0 0 0 757 728" stroke="#75FFC3"/>
+        <path d="M 763 593 A 31 67 0 0 0 763 727" stroke="#2DBB96"/>
+      </g>
+    </g>
+
+    <!-- Front spool flange -->
+    <ellipse cx="779" cy="662" rx="44" ry="83" fill="#2E3A44" stroke="#1B232B" stroke-width="5"/>
+    <ellipse cx="783" cy="662" rx="41" ry="80" fill="url(#spoolFlangeGrad)" stroke="#1B232B" stroke-width="4"/>
+    <!-- Highlight rim on front flange -->
+    <path d="M 766 588 A 39 76 0 0 1 817 640" fill="none" stroke="#9BB0BE" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+
+    <!-- 6 Spool cutouts showing dark inner flange & mint filament peek -->
+    <g stroke="#1B232B" stroke-width="3" stroke-linejoin="round">
+      <!-- Top cutout -->
+      <path d="M 776 596 A 33 65 0 0 1 793 597 L 789 628 A 14 28 0 0 0 779 628 Z" fill="#299E86"/>
+      <!-- Top-right cutout -->
+      <path d="M 800 604 A 33 65 0 0 1 813 636 L 798 648 A 14 28 0 0 0 793 633 Z" fill="#23323B"/>
+      <!-- Bottom-right cutout -->
+      <path d="M 814 654 A 33 65 0 0 1 804 708 L 794 686 A 14 28 0 0 0 799 664 Z" fill="#23323B"/>
+      <!-- Bottom cutout -->
+      <path d="M 796 720 A 33 65 0 0 1 774 726 L 779 694 A 14 28 0 0 0 789 693 Z" fill="#299E86"/>
+      <!-- Bottom-left cutout -->
+      <path d="M 766 717 A 33 65 0 0 1 752 680 L 767 672 A 14 28 0 0 0 773 689 Z" fill="#22353C"/>
+      <!-- Top-left cutout -->
+      <path d="M 751 662 A 33 65 0 0 1 765 606 L 774 634 A 14 28 0 0 0 767 654 Z" fill="#22353C"/>
+    </g>
+
+    <!-- Spool center hub & hole -->
+    <ellipse cx="783" cy="662" rx="16" ry="30" fill="#465662" stroke="#1B232B" stroke-width="3"/>
+    <ellipse cx="783" cy="662" rx="9" ry="17" fill="#1D262E" stroke="#1B232B" stroke-width="2.5"/>
+
+    <!-- Thin filament thread from spool to right leg glowing node -->
+    <path d="M 730 597 C 700 605 680 668 625 654"
+          fill="none" stroke="#6CFFB8" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- 7. LEFT SIDE (VIEWER'S LEFT): ARM, UPPER FILAMENT LOOP, EXTRUDED COIL, HOTEND & GRIP -->
+  <g id="hotend-and-left-arm">
+    <!-- Starfish right arm bridging from torso to grip hotend -->
+    <path d="M 294 514 C 330 526 350 548 352 575 C 334 585 304 590 278 588 C 272 560 276 530 294 514 Z"
+          fill="url(#armGrad)" stroke="#145858" stroke-width="6" stroke-linejoin="round"/>
+
+    <!-- Seamless Upper Filament Loop (in front of left star arm, plugging into hotend fitting) -->
+    <g id="filament-top-loop">
+      <path d="M 234 504 C 216 476 187 450 187 422 C 187 386 218 370 242 384 C 260 395 261 436 261 482"
+            fill="none" stroke="#145A59" stroke-width="15" stroke-linecap="round"/>
+      <path d="M 234 504 C 216 476 187 450 187 422 C 187 386 218 370 242 384 C 260 395 261 436 261 482"
+            fill="none" stroke="#47EBA8" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 227 492 C 211 467 190 445 190 421 C 190 390 218 374 239 386 C 254 395 258 428 259 472"
+            fill="none" stroke="#A7FFDC" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/>
+    </g>
+
+    <!-- Extruded Coiled Filament on Ground (properly stacked 3D rings + front loose tail) -->
+    <g id="coiled-filament" filter="url(#coilGlow)">
+      <!-- Flowing strand leaving nozzle tip into back of top coil -->
+      <path d="M 261 638 C 263 672 246 684 220 688 C 202 691 196 699 200 706"
+            fill="none" stroke="#145A59" stroke-width="13" stroke-linecap="round"/>
+      <path d="M 261 638 C 263 672 246 684 220 688 C 202 691 196 699 200 706"
+            fill="none" stroke="#53F2B0" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M 260 644 C 261 670 245 681 220 686 C 206 689 200 695 202 701"
+            fill="none" stroke="#B6FFE2" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+
+      <!-- Solid dark-teal interior core behind lower front arcs so back of lower rings doesn't bleed through -->
+      <path d="M 199 706 L 199 748 A 51 15 0 0 0 301 748 L 301 706 Z" fill="#186E68"/>
+
+      <!-- Ring 5 (bottom front arc) -->
+      <path d="M 199 747 A 51 15 0 0 0 301 747" fill="none" stroke="#145A59" stroke-width="13" stroke-linecap="round"/>
+      <path d="M 199 747 A 51 15 0 0 0 301 747" fill="none" stroke="#36D39A" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M 205 751 A 50 14 0 0 0 295 751" fill="none" stroke="#9BFFD9" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+
+      <!-- Ring 4 (front arc) -->
+      <path d="M 199 737 A 51 15 0 0 0 301 737" fill="none" stroke="#145A59" stroke-width="13" stroke-linecap="round"/>
+      <path d="M 199 737 A 51 15 0 0 0 301 737" fill="none" stroke="#3EDF9F" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M 205 741 A 50 14 0 0 0 295 741" fill="none" stroke="#A6FFDD" stroke-width="2" stroke-linecap="round" opacity="0.82"/>
+
+      <!-- Ring 3 (front arc) -->
+      <path d="M 199 727 A 51 15 0 0 0 301 727" fill="none" stroke="#145A59" stroke-width="13" stroke-linecap="round"/>
+      <path d="M 199 727 A 51 15 0 0 0 301 727" fill="none" stroke="#46E8A6" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M 205 731 A 50 14 0 0 0 295 731" fill="none" stroke="#B0FFE0" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+
+      <!-- Ring 2 (front arc) -->
+      <path d="M 199 717 A 51 15 0 0 0 301 717" fill="none" stroke="#145A59" stroke-width="13" stroke-linecap="round"/>
+      <path d="M 199 717 A 51 15 0 0 0 301 717" fill="none" stroke="#4FF0AD" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M 205 721 A 50 14 0 0 0 295 721" fill="none" stroke="#B8FFE4" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+
+      <!-- Ring 1 (topmost complete open oval loop) -->
+      <ellipse cx="250" cy="706" rx="51" ry="14.5" fill="#17635E" fill-opacity="0.35" stroke="#145A59" stroke-width="13"/>
+      <ellipse cx="250" cy="706" rx="51" ry="14.5" fill="none" stroke="#58F5B5" stroke-width="7.5"/>
+      <path d="M 204 709 A 50 14 0 0 0 296 709" fill="none" stroke="#C7FFEA" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+
+      <!-- Loose tail emerging cleanly from bottom-front of coil onto ground -->
+      <path d="M 271 756 C 254 764 252 778 274 783 C 294 788 318 788 332 786"
+            fill="none" stroke="#145A59" stroke-width="13" stroke-linecap="round"/>
+      <path d="M 271 756 C 254 764 252 778 274 783 C 294 788 318 788 332 786"
+            fill="none" stroke="#50EEAB" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M 269 758 C 258 765 258 776 276 780 C 296 785 316 785 329 784"
+            fill="none" stroke="#B6FFE2" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+    </g>
+
+    <!-- Brass Nozzle -->
+    <g id="nozzle" stroke="#4F3412" stroke-width="4" stroke-linejoin="round">
+      <!-- Conical tip -->
+      <polygon points="239,614 283,614 267,641 255,641" fill="url(#brassGrad)"/>
+      <!-- Hex nut collar -->
+      <path d="M 235 591 L 287 591 L 287 613 L 274 619 L 248 619 L 235 613 Z" fill="url(#brassGrad)"/>
+      <!-- Vertical hex facet edges -->
+      <line x1="248" y1="592" x2="248" y2="619" stroke="#6B481B" stroke-width="2.5"/>
+      <line x1="274" y1="592" x2="274" y2="619" stroke="#6B481B" stroke-width="2.5"/>
+    </g>
+
+    <!-- Metallic Hotend Cylinder -->
+    <g id="hotend-body">
+      <path d="M 227 503 L 227 586 C 227 596 295 596 295 586 L 295 503 Z"
+            fill="url(#metalCylGrad)" stroke="#2C3D4A" stroke-width="4.5" stroke-linejoin="round"/>
+      <!-- Top rim ellipse -->
+      <ellipse cx="261" cy="503" rx="34" ry="10.5" fill="url(#metalTopGrad)" stroke="#2C3D4A" stroke-width="4"/>
+      <!-- Upper narrow PTFE fitting collar -->
+      <path d="M 244 483 L 244 500 C 244 506 278 506 278 500 L 278 483 Z"
+            fill="url(#metalCylGrad)" stroke="#2C3D4A" stroke-width="3.8" stroke-linejoin="round"/>
+      <ellipse cx="261" cy="483" rx="17" ry="6" fill="#DCE5EC" stroke="#2C3D4A" stroke-width="3.5"/>
+    </g>
+
+    <!-- Tiny front cap of filament plugging neatly into top ellipse -->
+    <path d="M 261 464 L 261 482" fill="none" stroke="#145A59" stroke-width="14" stroke-linecap="round"/>
+    <path d="M 261 464 L 261 482" fill="none" stroke="#47EBA8" stroke-width="7.5" stroke-linecap="round"/>
+    <path d="M 259 466 L 259 480" fill="none" stroke="#A7FFDC" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+
+    <!-- Gripping hand (left fingers wrapping over hotend) -->
+    <path d="M 228 518 C 206 520 198 544 204 562 C 210 580 232 586 244 574 C 254 564 252 544 238 534 C 231 529 229 524 228 518 Z"
+          fill="url(#armGrad)" stroke="#145858" stroke-width="5.5" stroke-linejoin="round"/>
+    <path d="M 214 536 C 210 546 212 558 219 565" fill="none" stroke="#C5FFE4" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
+
+    <!-- Gripping thumb (right side of hotend) -->
+    <path d="M 294 534 C 282 536 278 552 284 561 C 290 570 306 567 310 554 C 313 544 304 533 294 534 Z"
+          fill="url(#armGrad)" stroke="#145858" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+</svg>
