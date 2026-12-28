@@ -71,6 +71,7 @@ interface OctoPrintHandlerRepository {
     fun installExtras()
     fun usbAttached(port: String)
     fun getExtrasStatus()
+    fun getInstalledExtraBinaries(): Map<String, Boolean>
     fun usbDetached()
     fun consumePrinterAlertEvent(eventId: Long)
     fun resetSSHPassword(password: String)
@@ -92,9 +93,17 @@ class OctoPrintHandlerRepositoryImpl(
         const val SERVER_RESTART_COMMAND = "echo '{\"eventType\": \"restartServer\"}' > /eventPipe"
         const val SYSTEM_SHUTDOWN_COMMAND = "echo '{\"eventType\": \"stopServer\"}' > /eventPipe"
         const val DEFAULT_PIP_UPDATE_TARGET = "OctoPrint=={target_version}"
+        val PLUGIN_EXTRA_BINARIES = listOf("ffmpeg", "g++", "make", "cmake")
 
         private val OCTOPRINT_VERSION_REGEX = Regex("""(?i)octoprint,\s*version\s+([^\s]+)""")
         private val GENERIC_VERSION_REGEX = Regex("""(?i)version\s+([0-9]+\.[0-9]+[^\s]*)""")
+
+        fun checkPluginExtraBinaries(usrBinDir: File): Map<String, Boolean> {
+            val entries = usrBinDir.list()?.toSet().orEmpty()
+            return PLUGIN_EXTRA_BINARIES.associateWith { binary ->
+                binary in entries || File(usrBinDir, binary).exists()
+            }
+        }
 
         fun parseOctoPrintVersion(rawOutput: String): String? {
             if (rawOutput.isBlank()) return null
@@ -226,10 +235,15 @@ class OctoPrintHandlerRepositoryImpl(
         }
     }
 
-    override fun getExtrasStatus() {
-        val file = File("${context.filesDir.absolutePath}/bootstrap/bootstrap/usr/bin/g++")
+    override fun getInstalledExtraBinaries(): Map<String, Boolean> {
+        val usrBinDir = File("${context.filesDir.absolutePath}/bootstrap/bootstrap/usr/bin")
+        return checkPluginExtraBinaries(usrBinDir)
+    }
 
-        if (file.exists()) {
+    override fun getExtrasStatus() {
+        val allInstalled = getInstalledExtraBinaries().values.all { it }
+
+        if (allInstalled) {
             _extrasStatus.value = ExtrasStatus.Installed
         } else if (_extrasStatus.value != ExtrasStatus.Installing) {
             _extrasStatus.value = ExtrasStatus.NotInstalled
@@ -249,7 +263,12 @@ class OctoPrintHandlerRepositoryImpl(
                     logger.log { "Failed to install plugin extras: $e" }
                 }
 
-                _extrasStatus.value = ExtrasStatus.Installed
+                val allInstalled = getInstalledExtraBinaries().values.all { it }
+                _extrasStatus.value = if (allInstalled) {
+                    ExtrasStatus.Installed
+                } else {
+                    ExtrasStatus.NotInstalled
+                }
             }.start()
         }
     }

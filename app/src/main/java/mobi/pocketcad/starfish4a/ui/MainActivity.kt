@@ -127,7 +127,18 @@ class MainActivity : AppCompatActivity() {
     private fun setupBackPressHandler() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                showExitDialog()
+                val navController = findNavController(R.id.navHost)
+                if (navController.currentDestination?.id != R.id.serverNav) {
+                    val bottomNavigationBar = findViewById<BottomNavigationView>(R.id.bottomNavigationBar)
+                    bottomNavigationBar.selectedItemId = R.id.serverNav
+                    if (navController.currentDestination?.id != R.id.serverNav &&
+                        !navController.popBackStack(R.id.serverNav, false)
+                    ) {
+                        navController.navigate(R.id.serverNav)
+                    }
+                } else {
+                    showExitDialog()
+                }
             }
         })
     }

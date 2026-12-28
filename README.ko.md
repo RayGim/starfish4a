@@ -6,7 +6,7 @@
   <a href="README.md">English</a> | <strong>한국어</strong>
 </p>
 
-# Starfish4a (OctoPrint for Android)
+# Starfish4A (OctoPrint for Android)
 
 > **원조 프로젝트(Upstream) 안내**  
 > **Starfish4a**는 **[feelfreelinux/octo4a](https://github.com/feelfreelinux/octo4a)** (OctoPrint for Android)를 기반으로 포크(Fork)하여 현대화한 오픈소스 프로젝트입니다.  
@@ -14,7 +14,7 @@
 
 ## 프로젝트 배경
 
-이 프로젝트는 개발자가 직접 만든 Android 앱 **[PocketCAD Explorer](https://play.google.com/store/apps/details?id=mobi.pocketcad.explorer)**와의 연동 및 개인적인 사용을 목적으로 빌드한 버전입니다.  
+이 프로젝트는 개발자가 직접 만든 Android 앱 [**PocketCAD Explorer**](https://play.google.com/store/apps/details?id=mobi.pocketcad.explorer)와의 연동 및 개인적인 사용을 목적으로 빌드한 버전입니다.  
 처음에는 저 자신과 PocketCAD Explorer를 위해 만들었지만, 최신 환경에서 OctoPrint for Android를 필요로 하는 다른 사용자분들께도 도움이 되기를 바라며 오픈소스로 공개합니다.
 
 ---
@@ -105,7 +105,7 @@ Repository **Settings → Secrets and variables → Actions**에 다음 시크�
 
 ## 라이선스 및 오픈소스 크레딧
 
-이 프로젝트는 원조 **[feelfreelinux/octo4a](https://github.com/feelfreelinux/octo4a)**와 동일하게 **GNU Affero General Public License v3.0 (AGPL-3.0)** 라이선스로 배포됩니다.
+이 프로젝트는 원조 [**feelfreelinux/octo4a**](https://github.com/feelfreelinux/octo4a)와 동일하게 **GNU Affero General Public License v3.0 (AGPL-3.0)** 라이선스로 배포됩니다.
 
 - 전문: [`LICENSE.md`](LICENSE.md)
 - 원조 프로젝트 귀속 및 수정 내역 / 서드파티 크레딧: [`NOTICE.md`](NOTICE.md)

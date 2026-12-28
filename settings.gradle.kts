@@ -1,11 +1,9 @@
 include(":app")
-rootProject.name = "OctoPrint for Android"
+rootProject.name = "Starfish4A"
 pluginManagement {
     repositories {
         google()
-        jcenter()
         gradlePluginPortal()
         mavenCentral()
-        maven { url = uri("https://maven.pkg.jetbrains.space/public/p/compose/dev") }
     }
 }

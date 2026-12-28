@@ -1,6 +1,7 @@
 package mobi.pocketcad.starfish4a.ui.fragments
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -77,28 +78,68 @@ class SettingsFragment : PreferenceFragmentCompat() {
             setupCameraSettings(it)
         }
 
-        octoprintHandler.extrasStatus.asLiveData().observe(viewLifecycleOwner) {
-            when (it) {
-                ExtrasStatus.Installing -> {
-                    installPluginExtras?.summary = getString(R.string.extras_installing)
-                }
-
-                ExtrasStatus.NotInstalled -> {
-                    installPluginExtras?.summary = getString(R.string.extras_not_installed)
-                }
-
-                else -> {
-                    installPluginExtras?.summary = getString(R.string.extras_installed)
-                }
+        octoprintHandler.extrasStatus.asLiveData().observe(viewLifecycleOwner) { status ->
+            val statusText = when (status) {
+                ExtrasStatus.Installing -> getString(R.string.extras_installing)
+                ExtrasStatus.NotInstalled -> getString(R.string.extras_not_installed)
+                else -> getString(R.string.extras_installed)
             }
+            installPluginExtras?.summary =
+                "$statusText\n${getString(R.string.extras_packages_summary)}"
         }
 
         installPluginExtras?.setOnPreferenceClickListener {
-            octoprintHandler.installExtras()
+            when (octoprintHandler.extrasStatus.value) {
+                ExtrasStatus.NotInstalled -> showInstallExtrasConfirmDialog()
+                ExtrasStatus.Installed -> showInstalledExtrasDetailsDialog()
+                ExtrasStatus.Installing -> {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.extras_already_installing_toast),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
             true
         }
 
         octoprintHandler.getExtrasStatus()
+    }
+
+    private fun showInstallExtrasConfirmDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.pref_install_plugin_extras_title)
+            .setMessage(R.string.extras_confirm_dialog_message)
+            .setPositiveButton(R.string.extras_action_install) { _, _ ->
+                octoprintHandler.installExtras()
+            }
+            .setNegativeButton(R.string.exit_action_cancel, null)
+            .show()
+    }
+
+    private fun showInstalledExtrasDetailsDialog() {
+        val statusByBinary = octoprintHandler.getInstalledExtraBinaries()
+        val items = listOf(
+            "ffmpeg" to R.string.extras_details_ffmpeg,
+            "g++" to R.string.extras_details_gpp,
+            "make" to R.string.extras_details_make,
+            "cmake" to R.string.extras_details_cmake
+        )
+        val details = buildString {
+            appendLine(getString(R.string.extras_details_header))
+            appendLine()
+            items.forEach { (binary, descRes) ->
+                val mark = if (statusByBinary[binary] == true) "✓" else "✗"
+                appendLine("$mark ${getString(descRes)}")
+            }
+            appendLine()
+            append(getString(R.string.extras_details_ssh_note))
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.pref_install_plugin_extras_title)
+            .setMessage(details)
+            .setPositiveButton(R.string.printer_alert_action_ok, null)
+            .show()
     }
 
     private fun setupSSHSettings() {
@@ -252,8 +293,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 true
             }
         }
-        val currentCam = prefs.selectedCamera
-        selectedCameraPref?.value = currentCam!!
+        val currentCam = prefs.selectedCamera ?: return
+        selectedCameraPref?.value = currentCam
         setCameraResolutions(currentCam)
         selectedCameraResolution?.value = prefs.selectedResolution
         selectedCameraVideoResolution?.value = prefs.selectedVideoResolution

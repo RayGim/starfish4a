@@ -6,7 +6,7 @@
   <strong>English</strong> | <a href="README.ko.md">한국어</a>
 </p>
 
-# Starfish4a (OctoPrint for Android)
+# Starfish4A (OctoPrint for Android)
 
 > **Upstream Project Attribution**  
 > **Starfish4a** is a modernized open-source fork of **[feelfreelinux/octo4a](https://github.com/feelfreelinux/octo4a)** (OctoPrint for Android).  
