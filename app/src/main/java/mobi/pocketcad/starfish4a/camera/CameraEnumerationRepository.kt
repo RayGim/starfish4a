@@ -9,6 +9,7 @@ import android.hardware.Camera
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Build
+import android.os.Looper
 import androidx.camera.core.CameraSelector
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.MutableLiveData
@@ -47,15 +48,17 @@ fun CameraDescription.describeString(context: Context): String {
 
 class CameraEnumerationRepository(val context: Context) {
     val enumeratedCameras = MutableLiveData<List<CameraDescription>>()
+    @Volatile
+    private var cachedCameras: List<CameraDescription> = emptyList()
     var camerasEnumerated = false
 
     fun cameraWithId(id: String): CameraDescription? {
-        return enumeratedCameras.value?.firstOrNull { it.id == id }
+        return (enumeratedCameras.value ?: cachedCameras).firstOrNull { it.id == id }
     }
 
-    fun enumerateCameras() {
+    fun enumerateCameras(): List<CameraDescription> {
         if (ActivityCompat.checkSelfPermission(context, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            return
+            return emptyList()
         }
 
         if (!camerasEnumerated) {
@@ -117,8 +120,14 @@ class CameraEnumerationRepository(val context: Context) {
                 }
             }
 
-            enumeratedCameras.postValue(cams)
+            cachedCameras = cams
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                enumeratedCameras.value = cams
+            } else {
+                enumeratedCameras.postValue(cams)
+            }
             camerasEnumerated = true
         }
+        return cachedCameras
     }
 }

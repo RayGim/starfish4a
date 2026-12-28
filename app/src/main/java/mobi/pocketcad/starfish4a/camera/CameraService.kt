@@ -24,6 +24,7 @@ import android.os.Looper
 import android.util.Range
 import android.util.Size
 import android.view.Surface
+import androidx.annotation.AnyThread
 import androidx.annotation.RequiresApi
 import androidx.camera.camera2.interop.Camera2CameraControl
 import androidx.camera.camera2.interop.Camera2CameraInfo
@@ -50,7 +51,11 @@ import org.koin.android.ext.android.inject
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -58,7 +63,10 @@ import kotlin.coroutines.suspendCoroutine
 const val UNBIND_DELAY_MS: Long = 5 * 60 * 1000 // Unbind the camera after 5 minutes of no use
 const val UNBIND_STREAM_DELAY_MS: Long = 10 * 1000 // Unbind streams faster to save CPU
 const val SNAPSHOT_FLASH_DELAY_MS: Long = 1000 // How long to turn flash on before taking snapshot
+const val SNAPSHOT_STREAM_FALLBACK_TIMEOUT_MS: Long = 3000
+const val SNAPSHOT_FRESH_FRAME_MAX_AGE_MS: Long = 2000
 const val JPEG_QUALITY: Int = 70
+const val CAMERA_NOTIFICATION_ID: Int = 2
 
 @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
 class CameraService : LifecycleService(), MJpegFrameProvider {
@@ -89,7 +97,8 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
 
   data class LatestFrameInfo(
       val waitEvent: WaitableEvent = WaitableEvent(),
-      var frameInfo: MJpegFrameProvider.FrameInfo
+      var frameInfo: MJpegFrameProvider.FrameInfo,
+      var lastFrameTimestampMs: Long = 0L
   )
 
   private val _cameraSettings: MainPreferences by inject()
@@ -97,8 +106,13 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
 
   private val _latestFrameInfo: LatestFrameInfo =
       LatestFrameInfo(frameInfo = MJpegFrameProvider.FrameInfo(id = 1))
+  private val _frameConditionLock = ReentrantLock()
+  private val _frameAvailableCondition = _frameConditionLock.newCondition()
 
+  @Volatile
   private var _cameraProcessProvider: ProcessCameraProvider? = null
+  private val _cameraProviderLock = ReentrantLock()
+  private val _cameraProviderReady = _cameraProviderLock.newCondition()
   private val _cameraBoundUseCases: MutableMap<UseCase, CompletableInitState> = HashMap()
   private var _fpsLimit: Int = -1
   private var _torchRefCnt = AtomicInteger(0)
@@ -249,14 +263,18 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
     return bestFps
   }
 
-  private fun toBitmap(buffer: ByteBuffer, rotation: Float = 0f): Bitmap {
+  private fun toBitmap(buffer: ByteBuffer, rotation: Float = 0f): Bitmap? {
     val bytes = ByteArray(buffer.remaining()).apply { buffer.get(this) }
-    var matrix: Matrix? = null
-    if (rotation != 0f) {
-      matrix = Matrix().apply { postRotate(rotation) }
+    val original = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+    if (rotation == 0f) {
+      return original
     }
-    val original = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-    return Bitmap.createBitmap(original, 0, 0, original.width, original.height, matrix, true)
+    val matrix = Matrix().apply { postRotate(rotation) }
+    val rotated = Bitmap.createBitmap(original, 0, 0, original.width, original.height, matrix, true)
+    if (rotated !== original) {
+      original.recycle()
+    }
+    return rotated
   }
 
   private fun compressNv21(
@@ -275,6 +293,10 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
     synchronized(_latestFrameInfo) {
       _latestFrameInfo.frameInfo =
           _latestFrameInfo.frameInfo.copy(image = image, id = _latestFrameInfo.frameInfo.id + 1)
+      _latestFrameInfo.lastFrameTimestampMs = System.currentTimeMillis()
+    }
+    _frameConditionLock.withLock {
+      _frameAvailableCondition.signalAll()
     }
     _latestFrameInfo.waitEvent.set()
   }
@@ -294,10 +316,80 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
 
   private val binder = LocalBinder()
 
-  override suspend fun takeSnapshot(): ByteArray = suspendCoroutine {
+  @AnyThread
+  private fun captureSnapshotFromStream(
+      timeoutMs: Long = SNAPSHOT_STREAM_FALLBACK_TIMEOUT_MS
+  ): ByteArray {
+    val streamActive = synchronized(_cameraBoundUseCases) {
+      val state = _cameraBoundUseCases[_imageAnalysis]?.state
+      state == InitState.INITIALIZED || state == InitState.UNINITIALIZING
+    }
+    if (streamActive) {
+      val existingFrame = synchronized(_latestFrameInfo) {
+        val ageMs = System.currentTimeMillis() - _latestFrameInfo.lastFrameTimestampMs
+        val img = _latestFrameInfo.frameInfo.image
+        if (img != null && img.isNotEmpty() && ageMs <= SNAPSHOT_FRESH_FRAME_MAX_AGE_MS) img else null
+      }
+      if (existingFrame != null) {
+        _logger.log(this) {
+          "Using active MJPEG stream frame for snapshot fallback (${existingFrame.size} bytes)"
+        }
+        return existingFrame
+      }
+    }
+
+    if (!registerListener()) {
+      _logger.log(this) { "Snapshot stream fallback failed: could not initialize ImageAnalysis" }
+      return ByteArray(0)
+    }
+    try {
+      val prevId = synchronized(_latestFrameInfo) { _latestFrameInfo.frameInfo.id }
+      val deadline = System.currentTimeMillis() + timeoutMs
+      var captured = ByteArray(0)
+      _frameConditionLock.withLock {
+        while (true) {
+          val frame = synchronized(_latestFrameInfo) { _latestFrameInfo.frameInfo }
+          if (frame.id > prevId && frame.image != null && frame.image.isNotEmpty()) {
+            _logger.log(this) {
+              "Captured snapshot via ImageAnalysis fallback (${frame.image.size} bytes)"
+            }
+            captured = frame.image
+            break
+          }
+          val remaining = deadline - System.currentTimeMillis()
+          if (remaining <= 0) {
+            val fallback = synchronized(_latestFrameInfo) { _latestFrameInfo.frameInfo.image }
+            if (fallback != null && fallback.isNotEmpty()) {
+              captured = fallback
+            }
+            break
+          }
+          try {
+            _frameAvailableCondition.await(remaining, TimeUnit.MILLISECONDS)
+          } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            break
+          }
+        }
+      }
+      return captured
+    } finally {
+      unregisterListener()
+    }
+  }
+
+  override suspend fun takeSnapshot(): ByteArray = suspendCoroutine { cont ->
     _logger.log(this) { "Received takeSnapshot request" }
+    val resumed = AtomicBoolean(false)
+    fun resumeOnce(bytes: ByteArray) {
+      if (resumed.compareAndSet(false, true)) {
+        cont.resume(bytes)
+      }
+    }
+
     if (!initUseCase(_imageCapture, block = true)) {
-      it.resume(ByteArray(0))
+      _logger.log(this) { "ImageCapture bind unavailable, falling back to MJPEG stream frame" }
+      resumeOnce(captureSnapshotFromStream())
       return@suspendCoroutine
     }
 
@@ -309,22 +401,39 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
                   object : ImageCapture.OnImageCapturedCallback() {
                     override fun onCaptureSuccess(image: ImageProxy) {
                       _logger.log(this) { "Snapshot Capture Success" }
-                      val bitmap =
-                          toBitmap(
-                              image.planes[0].buffer,
-                              image.getImageInfo().getRotationDegrees().toFloat())
-                      val compressedStream = ByteArrayOutputStream()
-                      bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, compressedStream)
-                      it.resume(compressedStream.toByteArray())
+                      var result = ByteArray(0)
+                      try {
+                        val bitmap =
+                            toBitmap(
+                                image.planes[0].buffer,
+                                image.imageInfo.rotationDegrees.toFloat())
+                        if (bitmap != null) {
+                          try {
+                            val compressedStream = ByteArrayOutputStream()
+                            bitmap.compress(
+                                Bitmap.CompressFormat.JPEG, JPEG_QUALITY, compressedStream)
+                            result = compressedStream.toByteArray()
+                          } finally {
+                            bitmap.recycle()
+                          }
+                        }
+                      } catch (e: Exception) {
+                        _logger.log(this) { "Failed to process captured snapshot: $e" }
+                      } finally {
+                        image.close()
+                        deinitUseCase(_imageCapture)
+                      }
+                      if (result.isEmpty()) {
+                        result = captureSnapshotFromStream()
+                      }
+                      resumeOnce(result)
                       super.onCaptureSuccess(image)
-                      image.close()
-                      deinitUseCase(_imageCapture)
                     }
 
                     override fun onError(exception: ImageCaptureException) {
                       _logger.log(this) { "Failed to capture image: $exception" }
                       deinitUseCase(_imageCapture)
-                      it.resume(ByteArray(0))
+                      resumeOnce(captureSnapshotFromStream())
                       super.onError(exception)
                     }
                   })
@@ -473,11 +582,13 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
           .setContentTitle(getString(R.string.camera_notification_title))
           .setContentText(getString(R.string.camera_notification_text))
           .setSmallIcon(R.drawable.ic_videocam_24px)
+          .setOngoing(true)
+          .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
           .setSilent(true)
           .build()
       ServiceCompat.startForeground(
           this,
-          2,
+          CAMERA_NOTIFICATION_ID,
           notification,
           ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
       )
@@ -506,13 +617,43 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
             _logger.log(this) { "Camera initialized" }
           } catch (e: Exception) {
             _logger.log(this) { "Failed to bind to camera: $e" }
+          } finally {
+            _cameraProviderLock.withLock {
+              _cameraProviderReady.signalAll()
+            }
           }
         },
         ContextCompat.getMainExecutor(applicationContext))
   }
 
+  private fun ensureCameraProviderReady(block: Boolean): Boolean {
+    if (_cameraProcessProvider != null) return true
+    val isMainThread = Looper.getMainLooper().thread == Thread.currentThread()
+    if (isMainThread) {
+      initCameraProvider()
+      return _cameraProcessProvider != null
+    }
+    Handler(Looper.getMainLooper()).post { initCameraProvider() }
+    if (!block) return _cameraProcessProvider != null
+    val deadline = System.currentTimeMillis() + 3000L
+    _cameraProviderLock.withLock {
+      while (_cameraProcessProvider == null) {
+        val remaining = deadline - System.currentTimeMillis()
+        if (remaining <= 0) break
+        try {
+          _cameraProviderReady.await(remaining, TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+          Thread.currentThread().interrupt()
+          break
+        }
+      }
+    }
+    return _cameraProcessProvider != null
+  }
+
+  @AnyThread
   private fun initUseCase(useCase: UseCase, block: Boolean = false): Boolean {
-    if (_cameraProcessProvider == null) {
+    if (!ensureCameraProviderReady(block)) {
       _logger.log(this) { "Can't init use case $useCase, camera not initialized!" }
       return false
     }
@@ -537,7 +678,8 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
       if (initState.state == InitState.INITIALIZING && block) {
         waitForInitNeeded = true
       }
-      if (initState.state == InitState.NOT_INITIALIZED) {
+      if (initState.state == InitState.NOT_INITIALIZED || initState.state == InitState.FAILED) {
+        initState.waitEvent.reset()
         initState.setState(InitState.INITIALIZING)
       }
     }
@@ -550,10 +692,18 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
 
     @SuppressLint("UnsafeExperimentalUsageError", "RestrictedApi")
     fun bindCamera() {
-      _logger.log(this) { "bind camera called"}
+      _logger.log(this) { "bind camera called" }
       var camera: Camera?
       try {
-        camera = _cameraProcessProvider?.bindToLifecycle(this, _cameraSelector, useCase)
+        camera = try {
+          _cameraProcessProvider?.bindToLifecycle(this, _cameraSelector, useCase)
+        } catch (e: IllegalArgumentException) {
+          if (unbindIdleUseCases(exclude = useCase)) {
+            _cameraProcessProvider?.bindToLifecycle(this, _cameraSelector, useCase)
+          } else {
+            throw e
+          }
+        }
 
         synchronized(initState) {
           initState.refcnt += 1
@@ -597,6 +747,29 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
         (!block && initState.state == InitState.INITIALIZING))
   }
 
+  private fun unbindIdleUseCases(exclude: UseCase): Boolean {
+    val entries = synchronized(_cameraBoundUseCases) {
+      _cameraBoundUseCases.entries.filter { it.key !== exclude }.map { it.key to it.value }
+    }
+    var unboundAny = false
+    for ((otherUseCase, otherState) in entries) {
+      synchronized(otherState) {
+        if (otherState.state == InitState.UNINITIALIZING && otherState.refcnt == 0) {
+          otherState.unbindTimer.cancel()
+          _cameraProcessProvider?.unbind(otherUseCase)
+          otherState.cameraControl = null
+          otherState.setState(InitState.NOT_INITIALIZED)
+          otherState.waitEvent.reset()
+          unboundAny = true
+          _logger.log(this) {
+            "Immediately unbound idle use case $otherUseCase to free camera surfaces"
+          }
+        }
+      }
+    }
+    return unboundAny
+  }
+
   private fun deinitUseCase(useCase: UseCase) {
     var initState: CompletableInitState
     synchronized(_cameraBoundUseCases) {
@@ -638,13 +811,10 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
         PackageManager.PERMISSION_GRANTED) {
       return false
     }
-    // ensure that the cameras are enumerated
-    _cameraEnumerationRepository.enumerateCameras()
+    // ensure that the cameras are enumerated synchronously before checking availability
+    val cameras = _cameraEnumerationRepository.enumerateCameras()
     // check if the device has any cameras at all
     // some TV boxes have no cameras at all, and it causes cameraSelector to throw an exception
-    if (_cameraEnumerationRepository.enumeratedCameras.value?.isEmpty() != false) {
-      return false
-    }
-    return true
+    return cameras.isNotEmpty()
   }
 }

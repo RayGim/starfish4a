@@ -47,15 +47,20 @@ class OctoPrintService : LifecycleService() {
         const val LOG_TAG = "Octo4a_Service"
 
         const val NOTIFICATION_ID = 1
-        const val ALERT_NOTIFICATION_ID = 2
+        const val ALERT_NOTIFICATION_ID = 3
         const val CHANNEL_ID = "octo4a_notification_channel"
         const val ALERT_CHANNEL_ID = "octo4a_printer_alerts_channel"
 
+        const val ACTION_REFRESH_NOTIFICATION = "mobi.pocketcad.starfish4a.REFRESH_NOTIFICATION"
         const val BROADCAST_SERVICE_RECEIVE_ACTION = "mobi.pocketcad.starfish4a.service_receive_event"
         const val BROADCAST_SERVICE_USB_GOT_ACCESS = "mobi.pocketcad.starfish4a.usb_access_received"
         const val EVENT_USB_ATTACHED = "android.hardware.usb.action.USB_DEVICE_ATTACHED"
         const val EVENT_USB_DETACHED = "android.hardware.usb.action.USB_DEVICE_DETACHED"
         const val EXTRA_EVENTDATA = "EXTRA_EVENTDATA"
+
+        @Volatile
+        var isRunning: Boolean = false
+            private set
     }
 
     val virtualSerialDriver: VirtualSerialDriver by inject()
@@ -87,12 +92,22 @@ class OctoPrintService : LifecycleService() {
             .setContentText("...")
             .setVibrate(null)
             .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setSmallIcon(R.drawable.ic_print_24px)
             .setContentIntent(pendingIntent)
     }
 
+    private fun statusTextFor(status: ServerStatus): String = when (status) {
+        ServerStatus.Running -> resources.getString(R.string.notification_status_running)
+        ServerStatus.Stopped, ServerStatus.ShuttingDown -> resources.getString(R.string.notification_status_stopped)
+        ServerStatus.DownloadingBootstrap, ServerStatus.ExtractingBootstrap -> resources.getString(R.string.notification_status_installing)
+        else -> resources.getString(R.string.notification_status_starting)
+    }
+
     private fun updateNotificationStatus(status: String) {
         if (isDestroyed) return
+        createNotificationChannel()
         notificationBuilder.setContentText(status)
         notificationManager.notify(NOTIFICATION_ID, notificationBuilder.build())
     }
@@ -123,6 +138,8 @@ class OctoPrintService : LifecycleService() {
     }
 
     override fun onCreate() {
+        isRunning = true
+        createNotificationChannel()
         ContextCompat.registerReceiver(
             this,
             broadcastReceiver,
@@ -149,14 +166,7 @@ class OctoPrintService : LifecycleService() {
             if (it != ServerStatus.ShuttingDown && it != ServerStatus.Stopped) {
                 verifyPtyRunning()
             }
-            updateNotificationStatus(
-                when (it) {
-                    ServerStatus.Running -> resources.getString(R.string.notification_status_running)
-                    ServerStatus.Stopped, ServerStatus.ShuttingDown -> resources.getString(R.string.notification_status_stopped)
-                    ServerStatus.DownloadingBootstrap, ServerStatus.ExtractingBootstrap -> resources.getString(R.string.notification_status_installing)
-                    else -> resources.getString(R.string.notification_status_starting)
-                }
-            )
+            updateNotificationStatus(statusTextFor(it))
         }
         var lastNotifiedAlertId = -1L
         handlerRepository.printerAlertEvent.asLiveData().observe(this) { event ->
@@ -228,6 +238,7 @@ class OctoPrintService : LifecycleService() {
 
     override fun onDestroy() {
         isDestroyed = true
+        isRunning = false
         // Stop lifecycle observers before triggering shutdown state changes so notifications are not re-posted
         super.onDestroy()
         handlerRepository.stopOctoPrint()
@@ -247,16 +258,25 @@ class OctoPrintService : LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        startForegroundNotification()
+        if (!isDestroyed) {
+            startForegroundNotification()
+        }
         return START_STICKY
     }
 
     private fun startForegroundNotification() {
         createNotificationChannel()
+        notificationBuilder.setContentText(statusTextFor(handlerRepository.serverState.value))
+        val notification = notificationBuilder.build()
+        try {
+            notificationManager.notify(NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // Notification permission not yet granted on Android 13+; startForeground still runs.
+        }
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
-            notificationBuilder.build(),
+            notification,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
             } else {

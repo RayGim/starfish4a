@@ -30,20 +30,23 @@ class MJpegServer(port: Int, private val frameProvider: MJpegFrameProvider): Nan
                 kotlin.runCatching {
                     runBlocking {
                         val data = frameProvider.takeSnapshot()
-                        val inputStream = ByteArrayInputStream(data)
-
-                        res = newFixedLengthResponse(
-                            Response.Status.OK,
-                            "image/jpeg",
-                            inputStream,
-                            data.size.toLong()
-                        )
+                        if (data.isNotEmpty()) {
+                            val inputStream = ByteArrayInputStream(data)
+                            res = newFixedLengthResponse(
+                                Response.Status.OK,
+                                "image/jpeg",
+                                inputStream,
+                                data.size.toLong()
+                            )
+                        }
                     }
                 }.onFailure {
                 }
 
                 return res ?: newFixedLengthResponse(
-                    "<h1>Failed to fetch image</h1>"
+                    Response.Status.SERVICE_UNAVAILABLE,
+                    MIME_PLAINTEXT,
+                    "Failed to fetch snapshot image"
                 )
             }
             "/mjpeg" -> {

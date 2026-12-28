@@ -18,6 +18,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.asLiveData
 import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
@@ -63,6 +64,21 @@ class MainActivity : AppCompatActivity() {
         startCameraServerIfNeeded()
         setupBackPressHandler()
         observePrinterAlerts()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (OctoPrintService.isRunning && NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+            try {
+                startService(
+                    Intent(this, OctoPrintService::class.java).apply {
+                        action = OctoPrintService.ACTION_REFRESH_NOTIFICATION
+                    }
+                )
+            } catch (_: Exception) {
+                // Ignore if service refresh cannot be delivered right now
+            }
+        }
     }
 
     private fun observePrinterAlerts() {
