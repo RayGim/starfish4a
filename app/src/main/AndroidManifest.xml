@@ -59,9 +59,15 @@
                 android:resource="@xml/device_filter" />
         </activity>
 
-        <activity android:name=".ui.MainActivity" android:exported="false" />
+        <activity
+            android:name=".ui.MainActivity"
+            android:launchMode="singleTask"
+            android:exported="false" />
         <activity android:name=".ui.WebinterfaceActivity" android:exported="false" />
-        <activity android:name=".ui.InstallationActivity" android:exported="false" />
+        <activity
+            android:name=".ui.InstallationActivity"
+            android:launchMode="singleTop"
+            android:exported="false" />
 
         <service
             android:name=".service.OctoPrintService"

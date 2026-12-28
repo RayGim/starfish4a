@@ -39,6 +39,8 @@ class OctoPrintService : LifecycleService() {
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
+    @Volatile
+    private var isDestroyed = false
 
     companion object {
         // Constants
@@ -70,8 +72,15 @@ class OctoPrintService : LifecycleService() {
     }
 
     private val notificationBuilder by lazy {
-        val notificationIntent = Intent(this, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE)
+        val notificationIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            this,
+            0,
+            notificationIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("OctoPrint")
@@ -83,6 +92,7 @@ class OctoPrintService : LifecycleService() {
     }
 
     private fun updateNotificationStatus(status: String) {
+        if (isDestroyed) return
         notificationBuilder.setContentText(status)
         notificationManager.notify(NOTIFICATION_ID, notificationBuilder.build())
     }
@@ -135,11 +145,14 @@ class OctoPrintService : LifecycleService() {
         }
 
         handlerRepository.serverState.asLiveData().observe(this) {
-            verifyPtyRunning()
+            if (isDestroyed) return@observe
+            if (it != ServerStatus.ShuttingDown && it != ServerStatus.Stopped) {
+                verifyPtyRunning()
+            }
             updateNotificationStatus(
                 when (it) {
                     ServerStatus.Running -> resources.getString(R.string.notification_status_running)
-                    ServerStatus.Stopped -> resources.getString(R.string.notification_status_stopped)
+                    ServerStatus.Stopped, ServerStatus.ShuttingDown -> resources.getString(R.string.notification_status_stopped)
                     ServerStatus.DownloadingBootstrap, ServerStatus.ExtractingBootstrap -> resources.getString(R.string.notification_status_installing)
                     else -> resources.getString(R.string.notification_status_starting)
                 }
@@ -147,6 +160,7 @@ class OctoPrintService : LifecycleService() {
         }
         var lastNotifiedAlertId = -1L
         handlerRepository.printerAlertEvent.asLiveData().observe(this) { event ->
+            if (isDestroyed) return@observe
             if (event != null && event.id != lastNotifiedAlertId) {
                 lastNotifiedAlertId = event.id
                 postPrinterAlertNotification(event)
@@ -213,6 +227,9 @@ class OctoPrintService : LifecycleService() {
     }
 
     override fun onDestroy() {
+        isDestroyed = true
+        // Stop lifecycle observers before triggering shutdown state changes so notifications are not re-posted
+        super.onDestroy()
         handlerRepository.stopOctoPrint()
         handlerRepository.stopSSH()
         extensionsRepository.stopAllExtensions()
@@ -222,9 +239,10 @@ class OctoPrintService : LifecycleService() {
             // Receiver was already unregistered
         }
         virtualSerialDriver.stopPtyThread()
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         scope.cancel()
-        super.onDestroy()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        notificationManager.cancel(NOTIFICATION_ID)
+        notificationManager.cancel(ALERT_NOTIFICATION_ID)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

@@ -381,6 +381,7 @@ class CameraService : LifecycleService(), MJpegFrameProvider {
 
   override fun onDestroy() {
     super.onDestroy()
+    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     Thread { _mjpegServer.stopServer() }.start()
     _octoprintHandler.isCameraServerRunning = false
   }

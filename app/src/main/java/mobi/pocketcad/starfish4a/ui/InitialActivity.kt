@@ -101,8 +101,27 @@ class InitialActivity: AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Prevent duplicate launch when opened from APK installer "Open" then launcher icon
+        if (!isTaskRoot &&
+            intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true &&
+            intent?.action == Intent.ACTION_MAIN
+        ) {
+            finish()
+            return
+        }
+
         if (prefs.currentRelease.isNullOrBlank()) {
             prefs.currentRelease = "1.0.1"
+        }
+
+        // Fast-path straight to MainActivity when already installed to avoid flashing landing UI
+        if (!legacyBootstrapInstalled &&
+            !pre1LegacyBootstrapInstalled &&
+            bootstrapRepository.isBootstrapInstalled &&
+            hasStoragePermission
+        ) {
+            startApp()
+            return
         }
 
         supportActionBar?.hide()
@@ -149,6 +168,7 @@ class InitialActivity: AppCompatActivity() {
     private fun prepareBootstrap() {
         if (bootstrapRepository.isBootstrapInstalled) {
             checkWritePermissionAndRun()
+            if (isFinishing) return
         }
 
         cameraEnumerationRepository.enumerateCameras()
@@ -181,15 +201,21 @@ class InitialActivity: AppCompatActivity() {
                 Toast.makeText(this, getString(R.string.bootstrap_not_selected), Toast.LENGTH_LONG).show()
             } else {
                 startOctoService()
-                val intent = Intent(this, InstallationActivity::class.java)
+                val intent = Intent(this, InstallationActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                }
                 startActivity(intent)
                 finish()
             }
         } else {
             startOctoService()
-            val intent = Intent(this, MainActivity::class.java)
+            val intent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
             startActivity(intent)
             finish()
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
         }
     }
 
