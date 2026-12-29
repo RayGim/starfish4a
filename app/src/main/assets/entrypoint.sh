@@ -6,7 +6,17 @@ if [ -z "$1" ] || [ -z "$2" ]; then
     exit 1
 fi
 
-BASE_DIR="$PWD"
+# Canonicalize BASE_DIR so PROOT_L2S_DIR matches proot's realpath(ROOTFS_DIR).
+# On Android 7-9, /data/user/0 is a symlink to /data/data; without canonicalization,
+# proot --link2symlink writes /data/user/0/... symlink targets that fail detranslation
+# against /data/data/... rootfs with ENOENT during apk hardlink extraction.
+BASE_DIR="$(pwd -P 2>/dev/null || echo "$PWD")"
+if command -v realpath >/dev/null 2>&1; then
+    RESOLVED_BASE="$(realpath "$BASE_DIR" 2>/dev/null)"
+    if [ -n "$RESOLVED_BASE" ]; then
+        BASE_DIR="$RESOLVED_BASE"
+    fi
+fi
 ROOTFS_DIR="$BASE_DIR/bootstrap"
 PROOT_BIN="$NATIVE_LIB_DIR/libproot.so"
 

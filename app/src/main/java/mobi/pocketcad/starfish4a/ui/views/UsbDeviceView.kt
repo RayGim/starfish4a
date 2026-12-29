@@ -66,10 +66,10 @@ constructor(private val ctx: Context, private val vsp: VirtualSerialDriver, priv
         selectCheckbox.setOnCheckedChangeListener { _, checked ->
             if (checked) {
                 if (usbDevice.driverClass != SerialDriverClass.UNKNOWN) {
-                    vsp.tryToSelectDevice(usbDevice)
+                    vsp.tryToSelectDevice(usbDevice, userInitiated = true)
                 } else {
                     selectCheckbox.isChecked = false
-                    Toast.makeText(context, context.getString(R.string.requesting_usb_permission), Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.getString(R.string.no_driver_selected), Toast.LENGTH_LONG).show()
                 }
             } else {
                 selectCheckbox.isChecked = true
@@ -94,35 +94,35 @@ constructor(private val ctx: Context, private val vsp: VirtualSerialDriver, priv
             findViewById<View>(R.id.ftdi)?.setOnClickListener {
                 usbDevice.driverClass = SerialDriverClass.FTDI
                 drawDriverInfo(usbDevice)
-                vsp.tryToSelectDevice(usbDevice)
+                vsp.tryToSelectDevice(usbDevice, userInitiated = true)
                 dismiss()
             }
 
             findViewById<View>(R.id.cp21xx)?.setOnClickListener {
                 usbDevice.driverClass = SerialDriverClass.CP21XX
                 drawDriverInfo(usbDevice)
-                vsp.tryToSelectDevice(usbDevice)
+                vsp.tryToSelectDevice(usbDevice, userInitiated = true)
                 dismiss()
             }
 
             findViewById<View>(R.id.prolific)?.setOnClickListener {
                 usbDevice.driverClass = SerialDriverClass.PROLIFIC
                 drawDriverInfo(usbDevice)
-                vsp.tryToSelectDevice(usbDevice)
+                vsp.tryToSelectDevice(usbDevice, userInitiated = true)
                 dismiss()
             }
 
             findViewById<View>(R.id.cdcAcm)?.setOnClickListener {
                 usbDevice.driverClass = SerialDriverClass.CDC
                 drawDriverInfo(usbDevice)
-                vsp.tryToSelectDevice(usbDevice)
+                vsp.tryToSelectDevice(usbDevice, userInitiated = true)
                 dismiss()
             }
 
             findViewById<View>(R.id.ch341)?.setOnClickListener {
                 usbDevice.driverClass = SerialDriverClass.CH341
                 drawDriverInfo(usbDevice)
-                vsp.tryToSelectDevice(usbDevice)
+                vsp.tryToSelectDevice(usbDevice, userInitiated = true)
                 dismiss()
             }
         }

@@ -3,6 +3,8 @@ package mobi.pocketcad.starfish4a.service
 import android.app.*
 import android.content.*
 import android.content.pm.ServiceInfo
+import android.hardware.usb.UsbDevice
+import android.hardware.usb.UsbManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
@@ -112,28 +114,37 @@ class OctoPrintService : LifecycleService() {
         notificationManager.notify(NOTIFICATION_ID, notificationBuilder.build())
     }
 
+    @Suppress("DEPRECATION")
+    private fun extractUsbDevice(intent: Intent?): UsbDevice? {
+        if (intent == null) return null
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice::class.java)
+        } else {
+            intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
+        }
+    }
+
     private val broadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent?) {
             when (intent?.action) {
                 EVENT_USB_ATTACHED -> {
-                    virtualSerialDriver.updateDevicesList(BROADCAST_SERVICE_USB_GOT_ACCESS)?.apply {
-                        handlerRepository.usbAttached(this)
-                        verifyPtyRunning()
-                    }
+                    virtualSerialDriver.updateDevicesList(BROADCAST_SERVICE_USB_GOT_ACCESS)
+                    verifyPtyRunning()
                 }
 
                 EVENT_USB_DETACHED -> {
-                    virtualSerialDriver.updateDevicesList(BROADCAST_SERVICE_USB_GOT_ACCESS)
-                    handlerRepository.usbDetached()
+                    val detachedDevice = extractUsbDevice(intent)
+                    val stillAttached = virtualSerialDriver.onUsbDeviceDetached(detachedDevice)
+                    if (!stillAttached) {
+                        handlerRepository.usbDetached()
+                    }
                 }
 
                 BROADCAST_SERVICE_USB_GOT_ACCESS -> {
-                    virtualSerialDriver.requestedDevice?.apply {
-                        virtualSerialDriver.tryToSelectDevice(this)
-                    }
+                    virtualSerialDriver.handlePermissionResult(intent)
+                    verifyPtyRunning()
                 }
             }
-
         }
     }
 
@@ -249,6 +260,7 @@ class OctoPrintService : LifecycleService() {
         } catch (_: IllegalArgumentException) {
             // Receiver was already unregistered
         }
+        virtualSerialDriver.closeSerialConnection(clearSelectedDevice = true)
         virtualSerialDriver.stopPtyThread()
         scope.cancel()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)

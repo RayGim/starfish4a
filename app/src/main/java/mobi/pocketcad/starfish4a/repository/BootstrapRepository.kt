@@ -45,7 +45,15 @@ class BootstrapRepositoryImpl(
     @Suppress("UNUSED_PARAMETER") private val githubRepository: GithubRepository,
     val context: Context
 ) : BootstrapRepository {
-    private val internalFilesDir: String by lazy { context.filesDir.absolutePath }
+    private val internalFilesDir: String by lazy {
+        try {
+            // Resolve symlinks (e.g. /data/user/0 -> /data/data on Android 7-9) so
+            // PWD, ROOTFS_DIR, and PROOT_L2S_DIR match proot's internal realpath().
+            context.filesDir.canonicalPath
+        } catch (_: IOException) {
+            context.filesDir.absolutePath
+        }
+    }
     val prefixPath: String by lazy { "$internalFilesDir/bootstrap" }
     val rootfsPath: String by lazy { "$prefixPath/bootstrap" }
     val homePath: String by lazy { internalFilesDir }
@@ -226,10 +234,15 @@ class BootstrapRepositoryImpl(
     @Throws(IOException::class)
     fun deleteFolder(fileOrDirectory: File) {
         if (fileOrDirectory.isDirectory) {
+            val canonicalDir = fileOrDirectory.canonicalFile
             val children = fileOrDirectory.listFiles()
             if (children != null) {
                 for (child in children) {
-                    if (child.canonicalPath == child.absolutePath && child.isDirectory) {
+                    val canonicalChild = child.canonicalFile
+                    val isRealSubdirectory = child.isDirectory &&
+                        canonicalChild.parentFile == canonicalDir &&
+                        canonicalChild.name == child.name
+                    if (isRealSubdirectory) {
                         deleteFolder(child)
                     } else {
                         child.delete()

@@ -10,36 +10,61 @@ import java.util.Date
 
 suspend fun <T> withIO(block: suspend CoroutineScope.() -> T) = withContext(Dispatchers.IO, block)
 
+internal fun formatProcessFailureSummary(output: String, exitCode: Int): String {
+    val uselessWarnings = listOf(
+        "proot warning: can't sanitize binding \"/data/data/mobi.pocketcad.starfish4a/files/serialpipe\": No such file or directory",
+        "proot warning: can't sanitize binding \"/data/user/0/mobi.pocketcad.starfish4a/files/serialpipe\": No such file or directory",
+        "WARNING: linker: ./root/bin/proot: unused DT entry:"
+    )
+    val cleanedLines = uselessWarnings
+        .fold(output) { curr, warning -> curr.replace(warning, "") }
+        .lines()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+
+    val errorLines = cleanedLines.filter { line ->
+        line.startsWith("ERROR:", ignoreCase = true) ||
+            line.contains("error:", ignoreCase = true) ||
+            line.contains("fatal:", ignoreCase = true)
+    }
+
+    val summaryLines = if (errorLines.isNotEmpty()) {
+        buildList {
+            add(errorLines.last())
+            val trailingLine = cleanedLines.lastOrNull()
+            if (trailingLine != null && trailingLine != errorLines.last()) {
+                add(trailingLine)
+            }
+        }
+    } else {
+        cleanedLines.takeLast(2)
+    }
+
+    val summary = summaryLines.joinToString("\n") { it.take(160) }
+    return if (summary.isNotEmpty()) {
+        "Process exited with error code $exitCode.\n$summary"
+    } else {
+        "Process exited with error code $exitCode."
+    }
+}
+
 fun Process.waitAndPrintOutput(
     logger: LoggerRepository,
     type: LogType = LogType.BOOTSTRAP
 ): String {
-    var outputStr = ""
-    inputStream.reader().forEachLine {
-        logger.log(this, type) { it }
-        outputStr += it
+    val outputBuilder = StringBuilder()
+    inputStream.reader().forEachLine { line ->
+        logger.log(this, type) { line }
+        if (outputBuilder.isNotEmpty()) {
+            outputBuilder.append('\n')
+        }
+        outputBuilder.append(line)
     }
 
-
+    val outputStr = outputBuilder.toString()
     val exitCode = waitFor()
     if (exitCode != 0) {
-        val uselessWarnings = arrayListOf(
-            "proot warning: can't sanitize binding \"/data/data/mobi.pocketcad.starfish4a/files/serialpipe\": No such file or directory",
-            "WARNING: linker: ./root/bin/proot: unused DT entry:"
-        )
-        val logLines = outputStr
-            // replace useless proot warning
-            .let {
-                uselessWarnings.runningFold(it) { curr, valueToReplace ->
-                    curr.replace(valueToReplace, "")
-                }
-            }
-            .toString()
-            .lines()
-            .filter { it.trim() != "" }
-            .takeLast(2)
-            .joinToString("\n") { it.take(50) }
-        throw RuntimeException("Process exited with error code ${exitCode}. $logLines")
+        throw RuntimeException(formatProcessFailureSummary(outputStr, exitCode))
     }
 
     return outputStr
