@@ -43,10 +43,13 @@ import mobi.pocketcad.starfish4a.serial.VirtualSerialDriver
 import mobi.pocketcad.starfish4a.ui.InitialActivity
 import mobi.pocketcad.starfish4a.ui.WebinterfaceActivity
 import mobi.pocketcad.starfish4a.ui.showAppUpdateDialog
+import mobi.pocketcad.starfish4a.ui.showServerAliasDialog
 import mobi.pocketcad.starfish4a.ui.views.StatusView
 import mobi.pocketcad.starfish4a.ui.views.UsbDeviceView
 import mobi.pocketcad.starfish4a.utils.BatteryChargeState
 import mobi.pocketcad.starfish4a.utils.BatteryInfo
+import mobi.pocketcad.starfish4a.utils.PrinterAliasHelper
+import mobi.pocketcad.starfish4a.utils.ScreenBrightnessHelper
 import mobi.pocketcad.starfish4a.utils.preferences.MainPreferences
 import mobi.pocketcad.starfish4a.utils.ManualLifecycleOwner
 import mobi.pocketcad.starfish4a.viewmodel.IPAddress
@@ -57,6 +60,7 @@ import mobi.pocketcad.starfish4a.viewmodel.UpdateCheckResult
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 import java.util.Locale
+import kotlin.math.roundToInt
 
 
 class ServerFragment : Fragment() {
@@ -74,6 +78,8 @@ class ServerFragment : Fragment() {
     private val mainPreferences: MainPreferences by inject()
     private val logger: LoggerRepository by inject()
     private var batteryStatusView: StatusView? = null
+    private var brightnessSlider: Slider? = null
+    private var brightnessValueText: TextView? = null
     private var batteryReceiverRegistered = false
 
     private val batteryReceiver = object : BroadcastReceiver() {
@@ -101,6 +107,7 @@ class ServerFragment : Fragment() {
         )
         batteryReceiverRegistered = true
         BatteryInfo.fromIntent(stickyIntent)?.let { updateBatteryCard(it) }
+        syncBrightnessControl()
     }
 
     override fun onStop() {
@@ -116,7 +123,27 @@ class ServerFragment : Fragment() {
 
     override fun onDestroyView() {
         batteryStatusView = null
+        brightnessSlider = null
+        brightnessValueText = null
         super.onDestroyView()
+    }
+
+    private fun syncBrightnessControl() {
+        val slider = brightnessSlider ?: return
+        val valueText = brightnessValueText ?: return
+        if (!isAdded) return
+        val savedPercent = mainPreferences.screenBrightnessPercent
+        val currentPercent = if (ScreenBrightnessHelper.isValidPercent(savedPercent)) {
+            ScreenBrightnessHelper.applyToWindow(activity?.window, savedPercent)
+            savedPercent
+        } else {
+            ScreenBrightnessHelper.getSystemBrightnessPercent(requireContext())
+        }
+        val clamped = ScreenBrightnessHelper.clampPercent(currentPercent)
+        if (slider.value.roundToInt() != clamped) {
+            slider.value = clamped.toFloat()
+        }
+        valueText.text = getString(R.string.screen_brightness_percent, clamped)
     }
 
     private fun updateBatteryCard(info: BatteryInfo) {
@@ -154,8 +181,51 @@ class ServerFragment : Fragment() {
         val connectionStatus = view.findViewById<StatusView>(R.id.connectionStatus)
         val camServerStatus = view.findViewById<StatusView>(R.id.camServerStatus)
         val serverStatus = view.findViewById<StatusView>(R.id.serverStatus)
+        val serverAliasRow = view.findViewById<View>(R.id.serverAliasRow)
+        val serverAliasValueText = view.findViewById<TextView>(R.id.serverAliasValueText)
         batteryStatusView = view.findViewById(R.id.batteryStatus)
         val octoprintVersionText = view.findViewById<TextView>(R.id.octoprintVersionText)
+        brightnessSlider = view.findViewById(R.id.brightnessSlider)
+        brightnessValueText = view.findViewById(R.id.brightnessValueText)
+
+        statusViewModel.serverAlias.observe(viewLifecycleOwner) { alias ->
+            serverAliasValueText.text = alias
+        }
+
+        serverAliasRow.setOnClickListener {
+            val suggestedUsb = PrinterAliasHelper.extractSuggestedUsbName(
+                vspDriver.connectedDevices.value
+                    .sortedByDescending { it.isSelected }
+                    .map { it.device.productName }
+            )
+            showServerAliasDialog(
+                context = requireContext(),
+                currentCustomAlias = mainPreferences.serverAlias,
+                defaultDeviceName = statusViewModel.getDefaultDeviceAlias(),
+                suggestedUsbName = suggestedUsb
+            ) { newAlias ->
+                statusViewModel.updateServerAlias(newAlias)
+                val effective = PrinterAliasHelper.resolveEffectiveAlias(
+                    customAlias = newAlias,
+                    defaultName = statusViewModel.getDefaultDeviceAlias()
+                )
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.server_alias_saved_toast, effective),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        brightnessSlider?.addOnChangeListener { _, value, fromUser ->
+            val percent = ScreenBrightnessHelper.clampPercent(value.roundToInt())
+            brightnessValueText?.text = getString(R.string.screen_brightness_percent, percent)
+            if (fromUser) {
+                mainPreferences.screenBrightnessPercent = percent
+                ScreenBrightnessHelper.applyToWindow(activity?.window, percent)
+            }
+        }
+        syncBrightnessControl()
 
         statusViewModel.octoPrintVersion.observe(viewLifecycleOwner) { version ->
             octoprintVersionText.text = if (version.isNullOrBlank()) {

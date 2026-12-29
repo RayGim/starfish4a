@@ -49,6 +49,13 @@ While the original `octo4a` relied on an external `octo4a-bootstrap-builder` ser
   - Supports `minSdk = 24` (Android 7.0 Nougat) through Android 16 with `compileSdk = 35` and `targetSdk = 28`.
   - Uses a pure-Kotlin archive extractor (`TarGzExtractor`) with no dependency on `/system/bin/tar` or `java.nio.file`, improving compatibility on older devices.
   - Includes conditional bind mounts (`/storage`, `/system`, `/vendor`, `/apex`) for Android 7–9 and updated foreground service / overlay permission handling for Android 10–16.
+- **Network Display Name (Alias) & Native Android mDNS Discovery**
+  - Advertises `_octoprint._tcp.` directly via Android `NsdManager` using a friendly display name (defaulting to the device name instead of `localhost`), so multiple Starfish4a phones on the same Wi-Fi network are immediately distinguishable in **PocketCAD Explorer** and other mDNS clients.
+  - Editable from both the **Server** tab and **Settings → Server settings** with instant mDNS updates (no OctoPrint restart required), UTF-8 63-byte validation, optional USB printer name suggestions, and automatic sync to `appearance.name` in `config.yaml` (while disabling OctoPrint's built-in `discovery` plugin to prevent duplicate listings).
+- **Pinned In-App Screen Brightness Control**
+  - Adds a fixed screen brightness slider (`1%`–`100%`) pinned to the bottom of the **Server** tab (outside the scroll view) for quick dimming on dedicated printer-side phones—no `WRITE_SETTINGS` permission required—and persists the level across restarts and the built-in Web Interface.
+- **Dedicated Logs Tab & Improved Server UI**
+  - Moves the live log viewer (with auto-scroll, selectable text, sharing, and export to `Download/Starfish4a`) into a dedicated **Logs** tab in the bottom navigation bar, and improves multi-line text wrapping on narrow screens.
 - **Safe Side-by-Side Coexistence with `octo4a`**
   - Uses a separate package name and `applicationId` (`mobi.pocketcad.starfish4a`), allowing installation alongside the original `com.octo4a`.
 

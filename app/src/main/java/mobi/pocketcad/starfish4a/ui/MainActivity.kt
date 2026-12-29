@@ -12,8 +12,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.view.Menu
-import android.view.MenuItem
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -31,9 +29,9 @@ import mobi.pocketcad.starfish4a.repository.OctoPrintHandlerRepository
 import mobi.pocketcad.starfish4a.serial.VirtualSerialDriver
 import mobi.pocketcad.starfish4a.serial.id
 import mobi.pocketcad.starfish4a.service.OctoPrintService
-import mobi.pocketcad.starfish4a.ui.fragments.TerminalSheetDialog
 import mobi.pocketcad.starfish4a.utils.PrinterAlertEvent
 import mobi.pocketcad.starfish4a.utils.PrinterDisconnectReason
+import mobi.pocketcad.starfish4a.utils.ScreenBrightnessHelper
 import mobi.pocketcad.starfish4a.utils.preferences.MainPreferences
 import mobi.pocketcad.starfish4a.utils.isServiceRunning
 import org.koin.android.ext.android.inject
@@ -50,6 +48,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ScreenBrightnessHelper.applyToWindow(window, mainPreferences.screenBrightnessPercent)
         setContentView(R.layout.activity_main)
         setSupportActionBar(findViewById<Toolbar>(R.id.my_toolbar))
         supportActionBar?.setDisplayShowTitleEnabled(false)
@@ -68,6 +67,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        ScreenBrightnessHelper.applyToWindow(window, mainPreferences.screenBrightnessPercent)
         if (OctoPrintService.isRunning && NotificationManagerCompat.from(this).areNotificationsEnabled()) {
             try {
                 startService(
@@ -115,8 +115,7 @@ class MainActivity : AppCompatActivity() {
                     .setMessage(messageRes)
                     .setNeutralButton(R.string.printer_alert_action_view_logs) { _, _ ->
                         octoPrintHandlerRepository.consumePrinterAlertEvent(event.id)
-                        val logsFragment = TerminalSheetDialog()
-                        logsFragment.show(supportFragmentManager, logsFragment.tag)
+                        findViewById<BottomNavigationView>(R.id.bottomNavigationBar).selectedItemId = R.id.logsNav
                     }
             }
         }
@@ -241,20 +240,5 @@ class MainActivity : AppCompatActivity() {
             vsp.updateDevicesList(OctoPrintService.BROADCAST_SERVICE_USB_GOT_ACCESS)
             vsp.connectedDevices.value.firstOrNull { it.id() == data.toString() }
         }
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menuInflater.inflate(R.menu.main_appbar, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when(item.itemId) {
-            R.id.action_show_logs -> {
-                val logsFragment = TerminalSheetDialog()
-                logsFragment.show(supportFragmentManager, logsFragment.tag)
-            }
-        }
-        return true
     }
 }

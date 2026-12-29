@@ -5,6 +5,7 @@
     <string name="nav_server">Server</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_extensions">Extensions</string>
+    <string name="nav_logs">Logs</string>
     <string name="nav_about">About</string>
 
     <!-- Landing & Installation -->
@@ -34,6 +35,20 @@
     <string name="status_shutting_down_subtitle">This could take a couple of seconds</string>
     <string name="octoprint_version_label">OctoPrint %1$s</string>
     <string name="octoprint_version_detecting">Checking OctoPrint version…</string>
+    <string name="screen_brightness_title">Screen brightness</string>
+    <string name="screen_brightness_percent">%1$d%%</string>
+    <string name="server_alias_label">Network name</string>
+    <string name="server_alias_edit_button">Edit</string>
+    <string name="server_alias_dialog_title">Network display name</string>
+    <string name="server_alias_dialog_message">Shown in PocketCAD Explorer and other apps on the same Wi-Fi network. Leave blank to use the device name (%1$s).</string>
+    <string name="server_alias_input_hint">e.g. Living room Ender 3</string>
+    <string name="server_alias_bytes_counter">%1$d / %2$d bytes</string>
+    <string name="server_alias_usb_suggestion">Use USB name: %1$s</string>
+    <string name="server_alias_action_save">Save</string>
+    <string name="server_alias_action_reset">Reset</string>
+    <string name="server_alias_saved_toast">Network name updated: %1$s</string>
+    <string name="server_alias_default_badge">%1$s (device default)</string>
+    <string name="pref_server_alias_title">Network display name (alias)</string>
 
     <!-- Notifications -->
     <string name="server_notification_channel_name">Starfish4a Server</string>

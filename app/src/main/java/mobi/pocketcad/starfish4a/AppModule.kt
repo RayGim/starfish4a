@@ -4,6 +4,7 @@ import com.google.gson.FieldNamingPolicy
 import mobi.pocketcad.starfish4a.camera.CameraEnumerationRepository
 import mobi.pocketcad.starfish4a.repository.*
 import mobi.pocketcad.starfish4a.serial.VirtualSerialDriver
+import mobi.pocketcad.starfish4a.utils.OctoPrintMdnsAdvertiser
 import mobi.pocketcad.starfish4a.utils.PublicExportManager
 import mobi.pocketcad.starfish4a.utils.TLSSocketFactory
 import mobi.pocketcad.starfish4a.utils.TimelapseExportWatcher
@@ -46,7 +47,8 @@ val appModule = module {
     single<LoggerRepository> { LoggerRepositoryImpl() }
     single { PublicExportManager(androidContext()) }
     single { TimelapseExportWatcher(androidContext(), get(), get(), get()) }
-    single<OctoPrintHandlerRepository> { OctoPrintHandlerRepositoryImpl(androidContext(), get(), get(), get(), get(), get(), get()) }
+    single { OctoPrintMdnsAdvertiser(androidContext(), get()) }
+    single<OctoPrintHandlerRepository> { OctoPrintHandlerRepositoryImpl(androidContext(), get(), get(), get(), get(), get(), get(), get()) }
     single { CameraEnumerationRepository(androidApplication()) }
 
     viewModel { InstallationViewModel(androidApplication(), get(), get(), get()) }

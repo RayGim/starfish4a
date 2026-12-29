@@ -19,6 +19,9 @@ import mobi.pocketcad.starfish4a.repository.OctoPrintHandlerRepository
 import mobi.pocketcad.starfish4a.camera.CameraService
 import mobi.pocketcad.starfish4a.repository.ExtrasStatus
 import mobi.pocketcad.starfish4a.repository.LoggerRepository
+import mobi.pocketcad.starfish4a.serial.VirtualSerialDriver
+import mobi.pocketcad.starfish4a.ui.showServerAliasDialog
+import mobi.pocketcad.starfish4a.utils.PrinterAliasHelper
 import mobi.pocketcad.starfish4a.utils.isServiceRunning
 import mobi.pocketcad.starfish4a.utils.preferences.MainPreferences
 import kotlinx.coroutines.flow.observeOn
@@ -28,6 +31,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private val cameraEnumerationRepository: CameraEnumerationRepository by inject()
     private val prefs: MainPreferences by inject()
     private val octoprintHandler: OctoPrintHandlerRepository by inject()
+    private val vspDriver: VirtualSerialDriver by inject()
     private val logger: LoggerRepository by inject()
 
     // Camera permission request
@@ -38,6 +42,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         ) == PackageManager.PERMISSION_GRANTED
 
     // Preferences
+    private val serverAliasPref by lazy { findPreference<Preference>("serverAlias") }
     private val enableCameraPref by lazy { findPreference<SwitchPreferenceCompat>("enableCameraServer") }
     private val enableSSH by lazy { findPreference<SwitchPreferenceCompat>("enableSSH") }
     private val sshPortPref by lazy { findPreference<EditTextPreference>("sshPort") }
@@ -99,6 +104,37 @@ class SettingsFragment : PreferenceFragmentCompat() {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
+            }
+            true
+        }
+
+        octoprintHandler.serverAlias.asLiveData().observe(viewLifecycleOwner) { alias ->
+            serverAliasPref?.summary = if (octoprintHandler.hasCustomServerAlias()) {
+                alias
+            } else {
+                getString(R.string.server_alias_default_badge, alias)
+            }
+        }
+
+        serverAliasPref?.setOnPreferenceClickListener {
+            val suggestedUsb = PrinterAliasHelper.extractSuggestedUsbName(
+                vspDriver.connectedDevices.value
+                    .sortedByDescending { it.isSelected }
+                    .map { it.device.productName }
+            )
+            showServerAliasDialog(
+                context = requireContext(),
+                currentCustomAlias = prefs.serverAlias,
+                defaultDeviceName = octoprintHandler.getDefaultDeviceAlias(),
+                suggestedUsbName = suggestedUsb
+            ) { newAlias ->
+                octoprintHandler.updateServerAlias(newAlias)
+                val effective = octoprintHandler.serverAlias.value
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.server_alias_saved_toast, effective),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
             true
         }

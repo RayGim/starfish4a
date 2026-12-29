@@ -23,6 +23,12 @@
             tools:layout="@layout/fragment_extensions">
     </fragment>
     <fragment
+            android:id="@+id/logsNav"
+            android:name="mobi.pocketcad.starfish4a.ui.fragments.LogsFragment"
+            android:label="Logs"
+            tools:layout="@layout/fragment_logs">
+    </fragment>
+    <fragment
             android:id="@+id/aboutNav"
             android:name="mobi.pocketcad.starfish4a.ui.fragments.AboutFragment"
             android:label="About"

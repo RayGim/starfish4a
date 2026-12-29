@@ -17,6 +17,11 @@
         android:title="@string/nav_extensions"/>
 
     <item
+        android:id="@+id/logsNav"
+        android:icon="@drawable/ic_baseline_article_24"
+        android:title="@string/nav_logs"/>
+
+    <item
             android:id="@+id/aboutNav"
             android:icon="@drawable/ic_info_24px"
             android:title="@string/nav_about"/>

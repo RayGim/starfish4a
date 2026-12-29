@@ -49,6 +49,13 @@
   - `minSdk = 24` (Android 7.0 Nougat) ~ `compileSdk = 35` (Android 15/16 실기기 대응), `targetSdk = 28` 유지(Android W^X 실행 제약 우회).
   - `/system/bin/tar`나 `java.nio.file`에 의존하지 않는 순수 Kotlin 압축 해제기(`TarGzExtractor`)로 구형 기기 호환성을 확보했습니다.
   - Android 7–9 환경에서의 조건부 바인드 마운트(`/storage`, `/system`, `/vendor`, `/apex`) 및 Android 10–16 포그라운드 서비스/오버레이 권한 처리가 보강되었습니다.
+- **네트워크 표시 이름(별칭) 및 Android 네이티브 mDNS 광고**
+  - Android `NsdManager`로 `_octoprint._tcp.` 서비스를 직접 광고하며 기본값으로 `localhost` 대신 스마트폰 기기명을 사용해, 같은 Wi-Fi에 여러 대의 Starfish4a 기기가 있어도 **PocketCAD Explorer** 등 mDNS 클라이언트에서 바로 구분됩니다.
+  - **서버** 탭과 **설정 → 서버 설정**에서 별칭을 바로 변경할 수 있으며, OctoPrint 재시작 없이 즉시 mDNS에 반영되고 UTF-8 63바이트 검증, USB 프린터명 추천, `config.yaml`의 `appearance.name` 동기화 및 중복 방지를 위한 내장 `discovery` 플러그인 비활성화를 자동으로 처리합니다.
+- **하단 고정 화면 밝기 조절 슬라이더**
+  - 3D 프린터 옆에 거치해 사용하는 기기를 위해 **서버** 탭 하단(스크롤 영역 바깥)에 고정된 화면 밝기 조절 슬라이더(`1%`~`100%`)를 제공합니다. 별도의 시스템 설정 권한 없이 앱 창 밝기를 즉시 조절하고, 앱 재실행 및 내장 웹 인터페이스 화면에서도 설정을 유지합니다.
+- **전용 로그 탭 및 서버 UI 개선**
+  - 실시간 로그 브라우저(자동 스크롤, 텍스트 선택 복사, 공유, `Download/Starfish4a` 저장 지원)를 하단 네비게이션 바의 독립 **로그** 탭으로 분리하고, 좁은 화면에서 상태 카드 텍스트가 잘리지 않도록 줄바꿈 레이아웃을 개선했습니다.
 - **원조 `octo4a`와 안전한 공존**
   - 패키지명 및 `applicationId`를 `mobi.pocketcad.starfish4a`로 분리하여 기존 `com.octo4a`와 같은 기기에 나란히 설치할 수 있습니다.
 

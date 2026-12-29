@@ -5,6 +5,7 @@
     <string name="nav_server">서버</string>
     <string name="nav_settings">설정</string>
     <string name="nav_extensions">확장 기능</string>
+    <string name="nav_logs">로그</string>
     <string name="nav_about">정보</string>
 
     <!-- Landing & Installation -->
@@ -34,6 +35,20 @@
     <string name="status_shutting_down_subtitle">몇 초 정도 걸릴 수 있습니다</string>
     <string name="octoprint_version_label">OctoPrint %1$s</string>
     <string name="octoprint_version_detecting">OctoPrint 버전 확인 중…</string>
+    <string name="screen_brightness_title">화면 밝기</string>
+    <string name="screen_brightness_percent">%1$d%%</string>
+    <string name="server_alias_label">네트워크 이름</string>
+    <string name="server_alias_edit_button">변경</string>
+    <string name="server_alias_dialog_title">네트워크 표시 이름</string>
+    <string name="server_alias_dialog_message">PocketCAD Explorer 등 같은 Wi-Fi의 앱에서 이 기기를 구분하는 이름입니다. 비워 두면 기본 기기명(%1$s)을 사용합니다.</string>
+    <string name="server_alias_input_hint">예: 거실 Ender 3</string>
+    <string name="server_alias_bytes_counter">%1$d / %2$d 바이트</string>
+    <string name="server_alias_usb_suggestion">USB 이름 사용: %1$s</string>
+    <string name="server_alias_action_save">저장</string>
+    <string name="server_alias_action_reset">기본값</string>
+    <string name="server_alias_saved_toast">네트워크 이름이 변경되었습니다: %1$s</string>
+    <string name="server_alias_default_badge">%1$s (기본 기기명)</string>
+    <string name="pref_server_alias_title">네트워크 표시 이름 (별칭)</string>
 
     <!-- Notifications -->
     <string name="server_notification_channel_name">Starfish4a 서버</string>

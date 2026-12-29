@@ -14,16 +14,21 @@ import android.widget.ProgressBar
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import mobi.pocketcad.starfish4a.R
+import mobi.pocketcad.starfish4a.utils.ScreenBrightnessHelper
+import mobi.pocketcad.starfish4a.utils.preferences.MainPreferences
+import org.koin.android.ext.android.inject
 
 const val WEBINTERFACE_ADDRESS = "127.0.0.1:5000"
 
 class WebinterfaceActivity : AppCompatActivity() {
+    private val mainPreferences: MainPreferences by inject()
     private lateinit var webview: WebView
     private lateinit var loadingIndicator: ProgressBar
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ScreenBrightnessHelper.applyToWindow(window, mainPreferences.screenBrightnessPercent)
         setContentView(R.layout.activity_webinterface)
         webview = findViewById(R.id.webview)
         loadingIndicator = findViewById(R.id.loadingIndicator)
@@ -37,6 +42,7 @@ class WebinterfaceActivity : AppCompatActivity() {
     }
 
     override fun onResume() {
+        ScreenBrightnessHelper.applyToWindow(window, mainPreferences.screenBrightnessPercent)
         window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
             WindowManager.LayoutParams.FLAG_FULLSCREEN)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && !isPinned()) {

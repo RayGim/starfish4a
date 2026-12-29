@@ -26,4 +26,6 @@ class MainPreferences(context: Context) : Preferences(context, true) {
     var warnDisableBatteryOptimization by booleanPref(defaultValue = true)
     var exportTimelapseToDownloads by booleanPref(defaultValue = true)
     var installedOctoPrintKoPackVersion by intPref(defaultValue = 0)
+    var screenBrightnessPercent by intPref(defaultValue = -1)
+    var serverAlias by stringPref(defaultValue = "")
 }

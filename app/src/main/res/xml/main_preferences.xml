@@ -9,6 +9,11 @@
     <PreferenceCategory
             app:title="@string/pref_category_server"
             app:iconSpaceReserved="false">
+        <Preference
+                app:key="serverAlias"
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false"
+                app:title="@string/pref_server_alias_title"/>
         <SwitchPreferenceCompat
             app:defaultValue="false"
             app:iconSpaceReserved="false"

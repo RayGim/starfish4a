@@ -60,6 +60,7 @@ interface OctoPrintHandlerRepository {
     val cameraServerStatus: StateFlow<Boolean>
     val extrasStatus: StateFlow<ExtrasStatus>
     val printerAlertEvent: StateFlow<PrinterAlertEvent?>
+    val serverAlias: StateFlow<String>
 
     suspend fun beginInstallation()
     fun startOctoPrint()
@@ -76,6 +77,9 @@ interface OctoPrintHandlerRepository {
     fun consumePrinterAlertEvent(eventId: Long)
     fun resetSSHPassword(password: String)
     fun getConfigValue(value: String): String
+    fun updateServerAlias(rawAlias: String?)
+    fun getDefaultDeviceAlias(): String
+    fun hasCustomServerAlias(): Boolean
     var isCameraServerRunning: Boolean
     val isSSHConfigured: Boolean
 }
@@ -87,7 +91,8 @@ class OctoPrintHandlerRepositoryImpl(
     private val bootstrapRepository: BootstrapRepository,
     private val githubRepository: GithubRepository,
     private val extensionsRepository: ExtensionsRepository,
-    private val fifoEventRepository: FIFOEventRepository
+    private val fifoEventRepository: FIFOEventRepository,
+    private val mdnsAdvertiser: OctoPrintMdnsAdvertiser
 ) : OctoPrintHandlerRepository {
     companion object {
         const val SERVER_RESTART_COMMAND = "echo '{\"eventType\": \"restartServer\"}' > /eventPipe"
@@ -114,6 +119,39 @@ class OctoPrintHandlerRepositoryImpl(
                 return it.trim()
             }
             return null
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        fun applyDiscoveryAndAliasConfig(
+            map: MutableMap<String, Any>,
+            effectiveAlias: String
+        ): Boolean {
+            var modified = false
+
+            val pluginsMap = (map["plugins"] as? Map<String, Any>)?.toMutableMap() ?: mutableMapOf()
+            val disabledList = (pluginsMap["_disabled"] as? Collection<*>)
+                ?.mapNotNull { it?.toString() }
+                ?.toMutableList()
+                ?: mutableListOf()
+            if ("discovery" !in disabledList) {
+                disabledList.add("discovery")
+                pluginsMap["_disabled"] = disabledList
+                map["plugins"] = pluginsMap
+                modified = true
+            }
+
+            val sanitizedAlias = PrinterAliasHelper.resolveEffectiveAlias(
+                customAlias = effectiveAlias,
+                defaultName = PrinterAliasHelper.FALLBACK_NAME
+            )
+            val appearanceMap = (map["appearance"] as? Map<String, Any>)?.toMutableMap() ?: mutableMapOf()
+            if (appearanceMap["name"] != sanitizedAlias) {
+                appearanceMap["name"] = sanitizedAlias
+                map["appearance"] = appearanceMap
+                modified = true
+            }
+
+            return modified
         }
     }
 
@@ -145,8 +183,10 @@ class OctoPrintHandlerRepositoryImpl(
     private var _cameraServerStatus = MutableStateFlow(false)
     private var _extrasStatus = MutableStateFlow(ExtrasStatus.NotInstalled)
     private val _printerAlertEvent = MutableStateFlow<PrinterAlertEvent?>(null)
+    private val _serverAlias = MutableStateFlow(computeEffectiveServerAlias())
     private val printerAlertTracker = PrinterAlertTracker()
     private var wakeLock = Octo4aWakeLock(context, logger)
+    private val configLock = Any()
 
     private var octoPrintProcess: Process? = null
     private var fifoThread: Thread? = null
@@ -161,6 +201,7 @@ class OctoPrintHandlerRepositoryImpl(
     override val cameraServerStatus: StateFlow<Boolean> = _cameraServerStatus
     override val extrasStatus: StateFlow<ExtrasStatus> = _extrasStatus
     override val printerAlertEvent: StateFlow<PrinterAlertEvent?> = _printerAlertEvent
+    override val serverAlias: StateFlow<String> = _serverAlias
 
     override var isCameraServerRunning: Boolean
         get() = _cameraServerStatus.value
@@ -320,6 +361,7 @@ class OctoPrintHandlerRepositoryImpl(
 
                     if (it.contains("Listening on")) {
                         _serverState.value = ServerStatus.Running
+                        mdnsAdvertiser.start(_serverAlias.value)
                         Thread { refreshOctoPrintVersion() }.start()
                     }
 
@@ -354,6 +396,7 @@ class OctoPrintHandlerRepositoryImpl(
 
     override fun stopOctoPrint() {
         isStopping.set(true)
+        mdnsAdvertiser.stop()
         wakeLock.remove()
         val processToStop = octoPrintProcess
         bootstrapRepository.runCommand("pkill -f \"[o]ctoprint serve\" || true")
@@ -396,6 +439,7 @@ class OctoPrintHandlerRepositoryImpl(
         try {
             withContext(Dispatchers.IO) {
                 logger.log(this@OctoPrintHandlerRepositoryImpl) { "Restarting OctoPrint server..." }
+                mdnsAdvertiser.stop()
                 wakeLock.remove()
                 val oldProcess = octoPrintProcess
                 _serverState.value = ServerStatus.ShuttingDown
@@ -468,30 +512,85 @@ class OctoPrintHandlerRepositoryImpl(
         }
     }
 
+    override fun getDefaultDeviceAlias(): String =
+        PrinterAliasHelper.defaultDeviceName(context)
+
+    override fun hasCustomServerAlias(): Boolean =
+        PrinterAliasHelper.sanitizeAlias(preferences.serverAlias).isNotEmpty()
+
+    private fun computeEffectiveServerAlias(): String =
+        PrinterAliasHelper.resolveEffectiveAlias(
+            customAlias = preferences.serverAlias,
+            defaultName = PrinterAliasHelper.defaultDeviceName(context)
+        )
+
+    override fun updateServerAlias(rawAlias: String?) {
+        val sanitizedCustom = PrinterAliasHelper.sanitizeAlias(rawAlias)
+        preferences.serverAlias = sanitizedCustom
+        val effective = PrinterAliasHelper.resolveEffectiveAlias(
+            customAlias = sanitizedCustom,
+            defaultName = getDefaultDeviceAlias()
+        )
+        _serverAlias.value = effective
+        logger.log(this) { "Updated network display alias to '$effective' (custom=${sanitizedCustom.isNotEmpty()})" }
+
+        if (_serverState.value == ServerStatus.Running) {
+            mdnsAdvertiser.start(effective)
+        } else {
+            mdnsAdvertiser.updateServiceName(effective)
+        }
+
+        Thread {
+            syncDiscoveryAndAliasConfig(effective)
+        }.start()
+    }
+
+    private fun syncDiscoveryAndAliasConfig(effectiveAlias: String) {
+        try {
+            synchronized(configLock) {
+                if (!configFile.exists()) return
+                val map = getConfig()
+                if (applyDiscoveryAndAliasConfig(map, effectiveAlias)) {
+                    saveConfig(map)
+                    logger.log(this) { "Synced config.yaml appearance.name='$effectiveAlias' and disabled built-in discovery plugin." }
+                }
+            }
+        } catch (e: Exception) {
+            logger.log(this) { "Failed to sync alias to config.yaml: $e" }
+        }
+    }
+
     private fun insertInitialConfig() {
         bootstrapRepository.ensureHomeDirectory()
-        val map = getConfig()
-        map["webcam"] = mapOf(
-            "stream" to "http://${context.ipAddress}:5001/mjpeg",
-            "ffmpeg" to "/usr/bin/ffmpeg",
-            "snapshot" to "http://localhost:5001/snapshot"
-        )
-        map["serial"] = mapOf(
-            "autorefresh" to false,
-            "exclusive" to false,
-            "additionalPorts" to listOf("/dev/ttyOcto4a")
-        )
-        applySoftwareUpdateDefaults(map)
-        saveConfig(map)
+        synchronized(configLock) {
+            val map = getConfig()
+            map["webcam"] = mapOf(
+                "stream" to "http://${context.ipAddress}:5001/mjpeg",
+                "ffmpeg" to "/usr/bin/ffmpeg",
+                "snapshot" to "http://localhost:5001/snapshot"
+            )
+            map["serial"] = mapOf(
+                "autorefresh" to false,
+                "exclusive" to false,
+                "additionalPorts" to listOf("/dev/ttyOcto4a")
+            )
+            applySoftwareUpdateDefaults(map)
+            applyDiscoveryAndAliasConfig(map, _serverAlias.value)
+            saveConfig(map)
+        }
     }
 
     private fun ensureSoftwareUpdateConfig() {
         try {
             bootstrapRepository.ensureHomeDirectory()
-            val map = getConfig()
-            if (applySoftwareUpdateDefaults(map)) {
-                saveConfig(map)
-                logger.log(this) { "Updated config.yaml with Software Update and restart commands." }
+            synchronized(configLock) {
+                val map = getConfig()
+                val swChanged = applySoftwareUpdateDefaults(map)
+                val discoveryChanged = applyDiscoveryAndAliasConfig(map, _serverAlias.value)
+                if (swChanged || discoveryChanged) {
+                    saveConfig(map)
+                    logger.log(this) { "Updated config.yaml with Software Update, alias, and discovery settings." }
+                }
             }
         } catch (e: Exception) {
             logger.log(this) { "Failed to verify Software Update config: $e" }

@@ -30,10 +30,21 @@ class StatusViewModel(
     private val githubRepository: GithubRepository
 ) : AndroidViewModel(context) {
     val serverStatus = octoPrintHandlerRepository.serverState.asLiveData()
+    val serverAlias = octoPrintHandlerRepository.serverAlias.asLiveData()
     val octoPrintVersion = octoPrintHandlerRepository.octoPrintVersion.asLiveData()
     val usbStatus = octoPrintHandlerRepository.usbDeviceStatus.asLiveData()
     val cameraStatus = octoPrintHandlerRepository.cameraServerStatus.asLiveData()
     val updateAvailable = MutableLiveData<UpdateCheckResult.UpdateAvailable>()
+
+    fun updateServerAlias(rawAlias: String?) {
+        octoPrintHandlerRepository.updateServerAlias(rawAlias)
+    }
+
+    fun getDefaultDeviceAlias(): String =
+        octoPrintHandlerRepository.getDefaultDeviceAlias()
+
+    fun hasCustomServerAlias(): Boolean =
+        octoPrintHandlerRepository.hasCustomServerAlias()
 
     fun startServer() {
         octoPrintHandlerRepository.startOctoPrint()
