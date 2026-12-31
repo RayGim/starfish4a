@@ -17,7 +17,7 @@
 This project was originally built for personal use and for integration with my own Android app, **[PocketCAD Explorer](https://play.google.com/store/apps/details?id=mobi.pocketcad.explorer)**.  
 While it started as a personal build for PocketCAD Explorer, it is shared publicly as open source in the hope that it helps anyone who needs OctoPrint for Android on modern devices.
 
-## Screenshots
+## Screenshots & Demo Video
 
 <table>
   <tr>
@@ -31,6 +31,14 @@ While it started as a personal build for PocketCAD Explorer, it is shared public
     </td>
   </tr>
 </table>
+
+<p align="center">
+  <a href="https://youtu.be/XUPAaLhFZwc">
+    <img src="https://img.youtube.com/vi/XUPAaLhFZwc/hqdefault.jpg" alt="PocketCAD Explorer + Starfish4A Wireless 3D Printing Demo" width="480" />
+  </a><br />
+  <a href="https://youtu.be/XUPAaLhFZwc"><strong>▶ Watch Demo on YouTube</strong></a><br />
+  <sub>G-Code layer preview, mDNS auto-discovery, live webcam, mid-print auto-reconnect &amp; wireless charging telemetry — no Raspberry Pi required</sub>
+</p>
 
 ---
 

@@ -17,7 +17,7 @@
 이 프로젝트는 개발자가 직접 만든 Android 앱 [**PocketCAD Explorer**](https://play.google.com/store/apps/details?id=mobi.pocketcad.explorer)와의 연동 및 개인적인 사용을 목적으로 빌드한 버전입니다.  
 처음에는 저 자신과 PocketCAD Explorer를 위해 만들었지만, 최신 환경에서 OctoPrint for Android를 필요로 하는 다른 사용자분들께도 도움이 되기를 바라며 오픈소스로 공개합니다.
 
-## 스크린샷
+## 스크린샷 및 시연 영상
 
 <table>
   <tr>
@@ -31,6 +31,14 @@
     </td>
   </tr>
 </table>
+
+<p align="center">
+  <a href="https://youtu.be/XUPAaLhFZwc">
+    <img src="https://img.youtube.com/vi/XUPAaLhFZwc/hqdefault.jpg" alt="PocketCAD Explorer + Starfish4A 무선 3D 출력 시연 영상" width="480" />
+  </a><br />
+  <a href="https://youtu.be/XUPAaLhFZwc"><strong>▶ YouTube에서 시연 영상 보기</strong></a><br />
+  <sub>G-Code 레이어 미리보기, mDNS 자동 탐색, 실시간 웹캠, 출력 중 자동 재연결 및 무선충전 배터리/온도 연동 — 라즈베리파이 없이 구형 안드로이드 폰만으로 무선 출력</sub>
+</p>
 
 ---
 
