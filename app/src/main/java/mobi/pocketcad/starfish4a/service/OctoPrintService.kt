@@ -20,6 +20,7 @@ import mobi.pocketcad.starfish4a.repository.*
 import mobi.pocketcad.starfish4a.serial.VirtualSerialDriver
 import mobi.pocketcad.starfish4a.serial.id
 import mobi.pocketcad.starfish4a.ui.MainActivity
+import mobi.pocketcad.starfish4a.utils.DeviceStatusServer
 import mobi.pocketcad.starfish4a.utils.PrinterAlertEvent
 import mobi.pocketcad.starfish4a.utils.PrinterDisconnectReason
 import mobi.pocketcad.starfish4a.utils.TimelapseExportWatcher
@@ -36,6 +37,7 @@ class OctoPrintService : LifecycleService() {
     private val fifoEventRepository: FIFOEventRepository by inject()
     private val extensionsRepository: ExtensionsRepository by inject()
     private val timelapseExportWatcher: TimelapseExportWatcher by inject()
+    private val deviceStatusServer: DeviceStatusServer by inject()
 
     private val scope = CoroutineScope(Dispatchers.IO)
     private val notificationManager by lazy { getSystemService(NOTIFICATION_SERVICE) as NotificationManager }
@@ -160,6 +162,7 @@ class OctoPrintService : LifecycleService() {
         bootstrapRepository.ensureHomeDirectory()
 
         scope.launch {
+            deviceStatusServer.startServer()
             virtualSerialDriver.initializeVSP()
             virtualSerialDriver.handlePtyThread()
             handlerRepository.beginInstallation()
@@ -255,6 +258,7 @@ class OctoPrintService : LifecycleService() {
         handlerRepository.stopOctoPrint()
         handlerRepository.stopSSH()
         extensionsRepository.stopAllExtensions()
+        deviceStatusServer.stopServer()
         try {
             unregisterReceiver(broadcastReceiver)
         } catch (_: IllegalArgumentException) {

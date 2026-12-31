@@ -45,7 +45,7 @@ android {
         targetSdk = 28 //Android 9 (Pie)
         val resolvedVersionName = (project.findProperty("appVersionName") as? String)
             ?.takeIf { it.isNotBlank() }
-            ?: "0.0.5"
+            ?: "0.0.7"
         versionName = resolvedVersionName
         versionCode = (project.findProperty("appVersionCode") as? String)?.toIntOrNull()
             ?: computeVersionCode(resolvedVersionName)

@@ -344,12 +344,14 @@ class ServerFragment : Fragment() {
             }
             serverStatus.findViewById<ProgressBar>(R.id.actionProgressbar).isGone = !it.progress
             serverStatus.findViewById<ImageButton>(R.id.actionButton).isGone = it.progress
-            if (it == ServerStatus.Running) {
-                serverStatus.setOnClickListener {
+            when (it) {
+                ServerStatus.Running -> serverStatus.setOnClickListener {
                     openWebInterface()
                 }
-            } else {
-                serverStatus.setOnClickListener(null)
+                ServerStatus.Corrupted -> serverStatus.setOnClickListener {
+                    clearDataAndRestartApp()
+                }
+                else -> serverStatus.setOnClickListener(null)
             }
         }
 

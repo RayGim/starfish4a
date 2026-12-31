@@ -1,7 +1,10 @@
 package mobi.pocketcad.starfish4a.utils
 
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.BatteryManager
+import androidx.core.content.ContextCompat
 
 enum class BatteryChargeState {
     CHARGING,
@@ -9,16 +12,50 @@ enum class BatteryChargeState {
     DISCHARGING
 }
 
+enum class BatteryPowerSource {
+    NONE,
+    AC,
+    USB,
+    WIRELESS,
+    DOCK,
+    UNKNOWN
+}
+
 data class BatteryInfo(
     val percentage: Int,
     val temperatureC: Float,
-    val chargeState: BatteryChargeState
+    val chargeState: BatteryChargeState,
+    val powerSource: BatteryPowerSource = BatteryPowerSource.NONE
 ) {
     val isOverheating: Boolean
         get() = temperatureC >= OVERHEAT_THRESHOLD_C
 
     companion object {
         const val OVERHEAT_THRESHOLD_C = 45.0f
+        private const val BATTERY_PLUGGED_DOCK_COMPAT = 8
+
+        fun powerSourceFromPlugged(plugged: Int): BatteryPowerSource = when {
+            plugged == 0 -> BatteryPowerSource.NONE
+            (plugged and BatteryManager.BATTERY_PLUGGED_WIRELESS) != 0 -> BatteryPowerSource.WIRELESS
+            (plugged and BatteryManager.BATTERY_PLUGGED_AC) != 0 -> BatteryPowerSource.AC
+            (plugged and BatteryManager.BATTERY_PLUGGED_USB) != 0 -> BatteryPowerSource.USB
+            (plugged and BATTERY_PLUGGED_DOCK_COMPAT) != 0 -> BatteryPowerSource.DOCK
+            else -> BatteryPowerSource.UNKNOWN
+        }
+
+        fun readCurrent(context: Context): BatteryInfo? {
+            val stickyIntent = try {
+                ContextCompat.registerReceiver(
+                    context,
+                    null,
+                    IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+                    ContextCompat.RECEIVER_NOT_EXPORTED
+                )
+            } catch (_: Exception) {
+                null
+            }
+            return fromIntent(stickyIntent)
+        }
 
         fun fromIntent(intent: Intent?): BatteryInfo? {
             if (intent == null) return null
@@ -35,7 +72,9 @@ data class BatteryInfo(
                 BatteryManager.BATTERY_STATUS_FULL -> BatteryChargeState.FULL
                 else -> BatteryChargeState.DISCHARGING
             }
-            return BatteryInfo(pct, tempC, chargeState)
+            val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
+            val powerSource = powerSourceFromPlugged(plugged)
+            return BatteryInfo(pct, tempC, chargeState, powerSource)
         }
     }
 }

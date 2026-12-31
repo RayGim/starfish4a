@@ -46,4 +46,19 @@ class PluginExtrasCheckTest {
 
         assertTrue(status.values.all { it })
     }
+
+    @Test
+    fun hostOctoPrintInstallationCheckRequiresEntrypointAndOctoPrintBinary() {
+        val prefixDir = tempFolder.newFolder("bootstrap")
+        assertFalse(OctoPrintHandlerRepositoryImpl.hasHostOctoPrintInstallation(prefixDir))
+
+        File(prefixDir, "entrypoint.sh").createNewFile()
+        assertFalse(OctoPrintHandlerRepositoryImpl.hasHostOctoPrintInstallation(prefixDir))
+
+        val venvBinDir = File(prefixDir, "bootstrap/home/octoprint/octoprint-venv/bin")
+        assertTrue(venvBinDir.mkdirs())
+        File(venvBinDir, "octoprint").createNewFile()
+
+        assertTrue(OctoPrintHandlerRepositoryImpl.hasHostOctoPrintInstallation(prefixDir))
+    }
 }

@@ -87,7 +87,8 @@ class OctoPrintMdnsAdvertiser(
             this.port = port
             try {
                 setAttribute("path", "/")
-                setAttribute("app", "Starfish4a")
+                setAttribute("app", DeviceStatusPayload.APP_NAME)
+                setAttribute("status_port", DeviceStatusServer.DEFAULT_PORT.toString())
             } catch (_: Exception) {
                 // Ignore TXT attribute errors on older vendor implementations.
             }

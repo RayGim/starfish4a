@@ -110,6 +110,15 @@ class OctoPrintHandlerRepositoryImpl(
             }
         }
 
+        fun hasHostOctoPrintInstallation(bootstrapPrefixDir: File): Boolean {
+            val entrypoint = File(bootstrapPrefixDir, "entrypoint.sh")
+            val octoPrintBin = File(
+                bootstrapPrefixDir,
+                "bootstrap/home/octoprint/octoprint-venv/bin/octoprint"
+            )
+            return entrypoint.isFile && octoPrintBin.isFile
+        }
+
         fun parseOctoPrintVersion(rawOutput: String): String? {
             if (rawOutput.isBlank()) return null
             OCTOPRINT_VERSION_REGEX.find(rawOutput)?.groupValues?.getOrNull(1)?.let {
@@ -157,6 +166,14 @@ class OctoPrintHandlerRepositoryImpl(
 
     private val externalStorageSymlinkPath =
         Environment.getExternalStorageDirectory().path + "/OctoPrint"
+    private val bootstrapPrefixDir by lazy {
+        val base = try {
+            context.filesDir.canonicalFile
+        } catch (_: Exception) {
+            context.filesDir
+        }
+        File(base, "bootstrap")
+    }
     private val octoPrintStoragePath by lazy {
         "${(context.getExternalFilesDir(null) ?: context.filesDir).absolutePath}/.octoprint"
     }
@@ -277,7 +294,7 @@ class OctoPrintHandlerRepositoryImpl(
     }
 
     override fun getInstalledExtraBinaries(): Map<String, Boolean> {
-        val usrBinDir = File("${context.filesDir.absolutePath}/bootstrap/bootstrap/usr/bin")
+        val usrBinDir = File(bootstrapPrefixDir, "bootstrap/usr/bin")
         return checkPluginExtraBinaries(usrBinDir)
     }
 
@@ -345,7 +362,7 @@ class OctoPrintHandlerRepositoryImpl(
             return
         }
         bootstrapRepository.run {
-            vspPty.createEventPipe("${context.filesDir.absolutePath}/bootstrap/bootstrap/eventPipe")
+            vspPty.createEventPipe(File(bootstrapPrefixDir, "bootstrap/eventPipe").absolutePath)
         }
         isStopping.set(false)
         printerAlertTracker.reset()
@@ -677,6 +694,18 @@ class OctoPrintHandlerRepositoryImpl(
         get() = bootstrapRepository.isSSHConfigured
 
     val isInstalledProperly: Boolean
-        get() = bootstrapRepository.runCommand("ls $octoprintPath && echo available").getOutputAsString()
-            .contains("available")
+        get() {
+            if (hasHostOctoPrintInstallation(bootstrapPrefixDir)) {
+                return true
+            }
+            return try {
+                bootstrapRepository
+                    .runCommand("ls $octoprintPath && echo available")
+                    .getOutputAsString()
+                    .contains("available")
+            } catch (e: Exception) {
+                logger.log(this) { "Fallback installation probe failed: ${e.message}" }
+                false
+            }
+        }
 }

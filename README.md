@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="starfish4a_logo.svg" alt="Starfish4a Logo" width="180" />
+  <img src="pic/starfish4a_logo.svg" alt="Starfish4a Logo" width="180" />
 </p>
 
 <p align="center">
@@ -17,20 +17,38 @@
 This project was originally built for personal use and for integration with my own Android app, **[PocketCAD Explorer](https://play.google.com/store/apps/details?id=mobi.pocketcad.explorer)**.  
 While it started as a personal build for PocketCAD Explorer, it is shared publicly as open source in the hope that it helps anyone who needs OctoPrint for Android on modern devices.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="pic/starfish4a.png" alt="Starfish4a Server Dashboard" width="300" /><br />
+      <sub><strong>Starfish4a Server Tab</strong><br />OctoPrint 2.x, network alias, USB serial, camera, battery &amp; pinned brightness control</sub>
+    </td>
+    <td align="center">
+      <img src="pic/pockcad_explorer.png" alt="PocketCAD Explorer Wi-Fi Printing with Starfish4a" width="300" /><br />
+      <sub><strong>PocketCAD Explorer Integration</strong><br />Wi-Fi 3D printing, live status &amp; Starfish4a host battery/temperature telemetry (<code>:5002/status</code>)</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## Supported Android Versions & Environment
 
 | Category | Supported Range | Notes |
 |---|---|---|
-| **Android Versions** | **Android 7.0 (API 24) – Android 16 (API 36)** | `minSdk 24` / `targetSdk 28` / `compileSdk 35` |
+| **Android Versions** | **Android 8.0 (API 26) – Android 16/17** *(recommended & tested)* | `minSdk 24` (Android 7.0 installable, not recommended) / `targetSdk 28` / `compileSdk 35` |
 | **CPU Architectures (ABI)** | **`arm64-v8a`**, **`armeabi-v7a`**, **`x86_64`** | 3-ABI Universal APK (16 KB page-size aligned for `arm64-v8a` & `x86_64`; 32-bit `x86` not supported) |
 | **Hardware Requirement** | **USB OTG (USB Host)** support | Required to connect to a 3D printer over USB serial |
 | **Storage & Memory** | **800 MB+ free storage** (1 GB recommended), **2 GB+ RAM** recommended | On 32-bit (`armeabi-v7a`) devices, first-time setup may take 5–10 minutes due to compiling some Python wheels |
 | **Languages** | **English / Korean** | Includes localized app UI and a bundled Korean language pack for OctoPrint 2.x |
 
+> **Practical Note on Android 7.0 (Nougat)**  
+> Although Starfish4a retains `minSdk = 24` (Android 7.0) from upstream `octo4a`, **Android 7 devices are difficult to use reliably in practice**. Many Android 7 phones ship with legacy Linux kernels (such as kernel 3.10) and aging Micro-USB/OTG hardware that conflict with modern Alpine 3.21 / Python 3.12 / PRoot requirements. **Android 8.0 (API 26) or newer** is strongly recommended (tested on real devices from Android 8 through Android 17).
+
 > **Why `targetSdk = 28` is retained**  
-> Starting with Android 10, apps targeting API 29+ are blocked by W^X restrictions from executing Linux binaries (`proot`, Python, etc.) from their internal app data directory. Like Termux and the original `octo4a`, Starfish4a keeps `targetSdk = 28` while adding compatibility handling across Android 7.0 through Android 15/16.
+> Starting with Android 10, apps targeting API 29+ are blocked by W^X restrictions from executing Linux binaries (`proot`, Python, etc.) from their internal app data directory. Like Termux and the original `octo4a`, Starfish4a keeps `targetSdk = 28` while adding compatibility handling across Android 8.0 through Android 16/17.
 
 ---
 
@@ -45,13 +63,15 @@ While the original `octo4a` relied on an external `octo4a-bootstrap-builder` ser
   - Supports `arm64-v8a`, `armeabi-v7a`, and `x86_64` in one Universal APK.
   - Native libraries for `arm64-v8a` and `x86_64` support Android 15+ **16 KB page-size** alignment.
   - Inspects the ELF header (`e_machine`) of the extracted `libproot.so` at runtime to pick the exact matching Alpine rootfs architecture.
-- **Wide Android Compatibility (Android 7.0 – Android 16)**
-  - Supports `minSdk = 24` (Android 7.0 Nougat) through Android 16 with `compileSdk = 35` and `targetSdk = 28`.
+- **Wide Android Compatibility (Android 8.0 – Android 16/17, `minSdk 24`)**
+  - Verified on real devices from **Android 8.0 (Oreo)** through **Android 17** with `compileSdk = 35` and `targetSdk = 28` (`minSdk = 24` retained, though Android 8.0+ is recommended in practice).
   - Uses a pure-Kotlin archive extractor (`TarGzExtractor`) with no dependency on `/system/bin/tar` or `java.nio.file`, improving compatibility on older devices.
-  - Includes conditional bind mounts (`/storage`, `/system`, `/vendor`, `/apex`) for Android 7–9 and updated foreground service / overlay permission handling for Android 10–16.
+  - Includes canonicalized `PROOT_L2S_DIR` paths (for `/data/user/0 -> /data/data` symlinks) and conditional bind mounts (`/storage`, `/system`, `/vendor`, `/apex`) for Android 8–9, plus updated foreground service / overlay permission handling for Android 10–17.
 - **Network Display Name (Alias) & Native Android mDNS Discovery**
   - Advertises `_octoprint._tcp.` directly via Android `NsdManager` using a friendly display name (defaulting to the device name instead of `localhost`), so multiple Starfish4a phones on the same Wi-Fi network are immediately distinguishable in **PocketCAD Explorer** and other mDNS clients.
   - Editable from both the **Server** tab and **Settings → Server settings** with instant mDNS updates (no OctoPrint restart required), UTF-8 63-byte validation, optional USB printer name suggestions, and automatic sync to `appearance.name` in `config.yaml` (while disabling OctoPrint's built-in `discovery` plugin to prevent duplicate listings).
+- **Host Device & Battery Telemetry API (`:5002/status`)**
+  - Exposes a lightweight JSON endpoint (`GET http://<android-ip>:5002/status` and `/api/status`, advertised via mDNS TXT `app=Starfish4a`, `status_port=5002`) reporting host battery percentage, temperature (°C), charging state, power source (`WIRELESS`, `AC`, `USB`, `NONE`), overheating flag (`>= 45°C`), alias, and USB/camera status—even when the camera server (`:5001`) is off—so companion apps like **PocketCAD Explorer** can monitor phone battery health remotely.
 - **Pinned In-App Screen Brightness Control**
   - Adds a fixed screen brightness slider (`1%`–`100%`) pinned to the bottom of the **Server** tab (outside the scroll view) for quick dimming on dedicated printer-side phones—no `WRITE_SETTINGS` permission required—and persists the level across restarts and the built-in Web Interface.
 - **Dedicated Logs Tab & Improved Server UI**
@@ -72,6 +92,50 @@ While the original `octo4a` relied on an external `octo4a-bootstrap-builder` ser
 3. Open the app and tap **Install OctoPrint** to complete the Alpine + Python + OctoPrint setup.
 4. Exclude the app from **battery optimization** in Android settings for reliable background operation.
 5. Connect your 3D printer via a USB OTG cable and open `http://<android-ip>:5000` in a browser on the same network.
+
+> **Tip for Long Prints (OTG Power, Wireless Charging & Camera)**  
+> - Inexpensive OTG + charging Y-cables often fail to charge or cause intermittent USB disconnects because they conflict with USB host/device mode switching. For stable multi-hour prints, use **wireless charging** (a standard 5W–10W pad/stand or a **wireless-charging power bank** is especially convenient and helps ride out brief power interruptions while keeping heat low) **paired with a dedicated OTG cable**, or use a **USB-PD pass-through hub**—and secure the cable near the phone port to avoid mechanical strain.  
+> - **Webcam + Wireless Charging Tip**: Placing your phone on a **wireless charging stand** facing the printer and selecting the **front camera** in **Settings → Camera** lets you run wireless charging and live webcam monitoring simultaneously with zero cable clutter (even with the screen turned off).
+
+---
+
+## Host Telemetry & mDNS Interface (For Companion Apps)
+
+Companion apps (such as **PocketCAD Explorer**), Home Assistant, or custom dashboards can discover Starfish4a instances over mDNS and query host device/battery telemetry over HTTP without requiring an OctoPrint API key or an active camera stream.
+
+### Ports & mDNS Discovery
+| Service | Endpoint / Record | Details |
+|---|---|---|
+| **OctoPrint Web / API** | `http://<android-ip>:5000` | Standard OctoPrint server |
+| **Camera Stream (optional)** | `http://<android-ip>:5001/mjpeg`, `/snapshot` | Active only when the camera server is enabled |
+| **Host Telemetry API** | `GET http://<android-ip>:5002/status` (or `/api/status`) | Always active while Starfish4a service runs (`CORS *`, `Cache-Control: no-store`) |
+| **mDNS Service** | `_octoprint._tcp.` (port `5000`) | TXT attributes: `path=/`, `app=Starfish4a`, `status_port=5002` |
+
+### `GET /status` JSON Response
+```json
+{
+  "app": "Starfish4a",
+  "version": "0.0.6",
+  "alias": "SM-G950N",
+  "serverStatus": "Running",
+  "octoPrintVersion": "2.0.3",
+  "usbConnected": true,
+  "cameraRunning": true,
+  "battery": {
+    "percentage": 95,
+    "temperatureC": 32.4,
+    "chargeState": "CHARGING",
+    "powerSource": "WIRELESS",
+    "isOverheating": false
+  }
+}
+```
+
+- `battery` may be `null` if the device does not report battery telemetry.
+- `battery.chargeState`: `"CHARGING"` | `"FULL"` | `"DISCHARGING"`
+- `battery.powerSource`: `"WIRELESS"` | `"AC"` | `"USB"` | `"DOCK"` | `"NONE"` | `"UNKNOWN"`
+- `battery.isOverheating`: `true` when `temperatureC >= 45.0`
+- **Client detection pattern**: When discovered via mDNS, check TXT `app=Starfish4a` and read `status_port` (default `5002`). For manually entered IPs, probe `GET http://<ip>:5002/status` once with a short timeout (e.g., 1.5s) and verify `"app": "Starfish4a"`; if unreachable, treat the host as standard OctoPrint and skip further telemetry polling.
 
 ---
 
