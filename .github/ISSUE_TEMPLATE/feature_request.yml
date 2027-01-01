@@ -1,0 +1,35 @@
+name: "Feature Request / 기능 제안"
+description: "Suggest an improvement or new feature for Starfish4A / 새로운 기능이나 개선 사항을 제안합니다."
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to make Starfish4A better? Share the use case and details below.
+        Starfish4A를 더 좋게 만들 아이디어가 있다면 아래에 자유롭게 적어 주세요.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Use Case / 사용 목적"
+      description: "What problem are you trying to solve or what workflow would this improve?"
+      placeholder: "e.g., I want to monitor printer status when..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Proposed Solution / 제안하는 기능"
+      description: "Describe how you would like this feature to work."
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: "Additional Context / 참고 사항 (선택)"
+      description: "Add any screenshots, device details, or links that help explain your suggestion."
+    validations:
+      required: false

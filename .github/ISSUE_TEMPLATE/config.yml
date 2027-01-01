@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "PocketCAD Explorer Website"
+    url: "https://www.pocketcad.mobi/"
+    about: "Official website for PocketCAD Explorer & Starfish4A documentation."
+  - name: "YouTube Demo (@PocketCADExplorer)"
+    url: "https://youtu.be/XUPAaLhFZwc"
+    about: "Watch Starfish4A + PocketCAD Explorer live 3D printing demo."

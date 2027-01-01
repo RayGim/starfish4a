@@ -1,0 +1,74 @@
+name: "Bug Report / 버그 제보"
+description: "Report a bug, crash, or connection issue in Starfish4A / 버그, 충돌 또는 연결 문제를 제보합니다."
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report an issue! Please fill in as much detail as possible so we can reproduce and fix it.
+        문제를 제보해 주셔서 감사합니다! 재현과 해결을 위해 아래 정보를 가능한 한 자세히 적어 주세요.
+
+  - type: input
+    id: app_version
+    attributes:
+      label: "Starfish4A Version / 앱 버전"
+      description: "Check the About tab in Starfish4A (e.g., v0.0.8)."
+      placeholder: "v0.0.8"
+    validations:
+      required: true
+
+  - type: input
+    id: device_info
+    attributes:
+      label: "Android Device & OS Version / 기기 모델 및 안드로이드 버전"
+      description: "Phone/tablet model and Android version (e.g., Galaxy S8 SM-G950N, Android 9)."
+      placeholder: "e.g., Galaxy S10 / Android 12"
+    validations:
+      required: true
+
+  - type: input
+    id: printer_info
+    attributes:
+      label: "3D Printer & USB Setup / 3D 프린터 및 USB 연결 구성"
+      description: "Printer model, USB-to-serial chip (CH340, CP2102, FTDI, etc.), and OTG/hub setup if applicable."
+      placeholder: "e.g., Ender 3 V2 (CH340), USB-C OTG adapter + wireless charger"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Affected Area / 관련 영역"
+      options:
+        - "Installation / Bootstrap (설치 및 부트스트랩)"
+        - "OctoPrint Server / PRoot (서버 실행)"
+        - "USB OTG / Printer Connection (프린터 USB 연결)"
+        - "Webcam / Camera Stream (웹캠 스트리밍)"
+        - "Battery / Screen-Off / Charging (배터리 및 화면 꺼짐)"
+        - "PocketCAD Explorer / :5002 Status (연동 및 상태 API)"
+        - "UI / Localization (화면 및 번역)"
+        - "Other (기타)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "What happened & Steps to Reproduce / 문제 설명 및 재현 방법"
+      description: "Describe what went wrong, what you expected to happen, and the steps to reproduce it."
+      placeholder: |
+        1. Open Starfish4A and start OctoPrint
+        2. Connect printer via USB OTG
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Logs / 앱 로그 (선택)"
+      description: "Copy relevant output from the Logs tab in Starfish4A. Please mask any private tokens or personal info."
+      render: text
+    validations:
+      required: false
